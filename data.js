@@ -4,19 +4,28 @@
    - STATES: each state's shape, history periods and story
    - KEY_MOMENTS: the dates shown under the slider
    Edit the history here — script.js reads everything from this file.
+
+   Dates follow the research report (reports/Malaysia colonial history sources.md).
+   Rule used: the map for year Y shows who governed at the END of year Y,
+   so a treaty signed mid-year only changes the colour from that year onwards.
    ========================================================= */
 
 // Grayscale theme: local rule is gray and independence is white, so colour only
 // appears where a foreign power was in control. Those colours are kept muted.
+// Rulers with a "stripe" are drawn as the base colour with diagonal stripes:
+// they mark looser or in-between relationships.
 const RULERS = {
-  local:       { label: 'Local Malay rule',    color: '#555555' },
-  portuguese:  { label: 'Portuguese',          color: '#8C7BA0' },
-  dutch:       { label: 'Dutch',               color: '#B08A6A' },
-  british:     { label: 'British',             color: '#6F8CA8' },
-  siam:        { label: 'Siam',                color: '#B5A46E' },
-  brooke:      { label: 'Brooke Rajahs',       color: '#809478' },
-  japan:       { label: 'Japanese occupation', color: '#A66B65' },
-  independent: { label: 'Independent',         color: '#E6E6E6' }
+  local:       { label: 'Local rule',                  color: '#555555' },
+  tributary:   { label: 'Tributary to Siam',           color: '#555555', stripe: '#B5A46E' },
+  siam:        { label: 'Siamese rule',                color: '#B5A46E' },
+  portuguese:  { label: 'Portuguese',                  color: '#8C7BA0' },
+  dutch:       { label: 'Dutch',                       color: '#B08A6A' },
+  partial:     { label: 'Partial British control',     color: '#555555', stripe: '#6F8CA8' },
+  british:     { label: 'British',                     color: '#6F8CA8' },
+  brooke:      { label: 'Brooke Rajahs',               color: '#809478' },
+  japan:       { label: 'Japanese occupation',         color: '#A66B65' },
+  thai:        { label: 'Thai rule (Japanese-backed)', color: '#B5A46E', stripe: '#A66B65' },
+  independent: { label: 'Independent',                 color: '#E6E6E6' }
 };
 
 /* Shared border points [latitude, longitude].
@@ -39,23 +48,26 @@ const N = {
 };
 
 // Each period: [start year, ruler, short note]. A period lasts until the next one starts.
-const POSTWAR = 'British Military Administration, then the Malayan Union (1946) and the Federation of Malaya (1948)';
-const MERDEKA = 'Merdeka: part of the independent Federation of Malaya';
+const POSTWAR = 'British Military Administration from Sept 1945, then the Malayan Union (1 Apr 1946) and the Federation of Malaya (1 Feb 1948)';
+const MERDEKA = 'Merdeka (31 Aug 1957): part of the independent Federation of Malaya';
+const THAI = 'Japan hands the state to Thailand (treaty 20 Aug 1943; Thai rule from 18 Oct 1943)';
+const TREATY_1909 = 'Anglo-Siamese (Bangkok) Treaty, 10 Mar 1909, passes the state to Britain';
 
 const STATES = [
   {
     id: 'perlis', name: 'Perlis', label: [6.90, 100.27], small: true,
     shape: [[N.P1, N.P2, N.P3, N.P4, [6.43, 100.13]]],
     periods: [
-      [1500, 'local', 'Part of the Kedah sultanate'],
-      [1821, 'siam', 'Siam invades Kedah; Perlis is made a separate state in 1842'],
-      [1909, 'british', 'Anglo-Siamese Treaty passes Perlis to Britain'],
-      [1941, 'japan', 'Japanese occupation'],
-      [1943, 'siam', 'Japan hands the state to Thailand'],
+      [1500, 'tributary', 'Part of Kedah, which sent the bunga mas to Siam'],
+      [1821, 'siam', 'Siam occupies Kedah (Nov 1821); Perlis is split off from Kedah around 1839'],
+      [1843, 'tributary', 'Own Raja, Syed Hussain, installed 20 May 1843, under Siamese overlordship'],
+      [1909, 'british', TREATY_1909],
+      [1941, 'japan', 'Japanese invasion, December 1941'],
+      [1943, 'thai', THAI],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Perlis began as the northern part of Kedah. After Siam invaded Kedah in 1821, it split Perlis off as a separate state in 1842 and kept both under its control. The 1909 Anglo-Siamese Treaty handed Perlis to Britain, which ruled it as one of the Unfederated Malay States.'
+    story: 'Perlis was once the northern edge of Kedah. After Siam invaded in 1821, Bangkok carved it out as a separate principality, which had its own Raja by 1843. Siam handed it to Britain in 1909, and in 1943 Japan gave it to Thailand for the rest of the war.'
   },
   {
     id: 'kedah', name: 'Kedah', label: [6.00, 100.62],
@@ -64,15 +76,16 @@ const STATES = [
       [[6.45, 99.68], [6.43, 99.88], [6.30, 99.92], [6.24, 99.75], [6.33, 99.65]] // Langkawi
     ],
     periods: [
-      [1500, 'local', 'Kedah sultanate, sending tribute to Siam'],
-      [1821, 'siam', 'Siam invades and rules directly until 1842, then through the sultan'],
-      [1909, 'british', 'Anglo-Siamese Treaty passes Kedah to Britain'],
-      [1941, 'japan', 'Japanese occupation'],
-      [1943, 'siam', 'Japan hands the state to Thailand'],
+      [1500, 'tributary', 'Kedah sultanate, sending the bunga mas (gold and silver trees) to Siam'],
+      [1821, 'siam', 'A Siamese army occupies Kedah (12 Nov 1821); the sultan goes into exile'],
+      [1842, 'tributary', 'The sultan returns, under Siamese overlordship'],
+      [1909, 'british', TREATY_1909],
+      [1941, 'japan', 'Alor Setar falls to Japan, 14 Dec 1941'],
+      [1943, 'thai', THAI],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'One of the oldest Malay kingdoms, Kedah long sent the bunga emas (golden flowers) to Siam as tribute. Hoping for British protection, its sultan let the East India Company take Penang in 1786, but no help came when Siam invaded in 1821. Siam stayed in control until the 1909 Anglo-Siamese Treaty passed Kedah to Britain.'
+    story: "Kedah's sultans long sent the bunga mas, trees of gold and silver, to Siam to keep their independence. In 1821 a Siamese army occupied the state, and the sultan spent two decades in exile while his followers fought to bring him back (1830–42). Siam signed Kedah over to Britain in 1909."
   },
   {
     id: 'penang', name: 'Penang', label: [5.20, 100.08], labelAnchor: 'end', small: true,
@@ -81,106 +94,108 @@ const STATES = [
       [[5.49, 100.22], [5.47, 100.32], [5.36, 100.34], [5.24, 100.29], [5.26, 100.18], [5.40, 100.16]] // island (drawn a little larger so it can be clicked)
     ],
     periods: [
-      [1500, 'local', 'Part of the Kedah sultanate'],
-      [1786, 'british', 'British East India Company; one of the Straits Settlements from 1826'],
-      [1941, 'japan', 'Japanese occupation'],
+      [1500, 'tributary', 'Part of the Kedah sultanate'],
+      [1786, 'british', 'Francis Light raises the British flag, 11 Aug 1786; Province Wellesley added 1800; a Straits Settlement from 1826'],
+      [1941, 'japan', 'Evacuated by the British and taken by Japan, about 17 Dec 1941'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'In 1786 Francis Light of the British East India Company set up a trading post on Penang Island, with the agreement of the Sultan of Kedah. The mainland strip, Province Wellesley (now Seberang Perai), followed in 1800. From 1826 Penang was one of the three Straits Settlements, alongside Melaka and Singapore.'
+    story: "On 11 August 1786 Francis Light raised the British flag over Penang, giving the East India Company its first foothold in the Malay world. Kedah's sultan expected British protection against Siam in return, which never came. Province Wellesley on the mainland followed in 1800, and in 1826 Penang became the first capital of the Straits Settlements."
   },
   {
     id: 'perak', name: 'Perak', label: [4.75, 101.00],
     shape: [[N.K4, N.K3, N.K2, N.KP1, N.T2, N.T3, N.KK, N.KPP, N.PH1, N.PPS, N.PS2, N.SB,
              [3.98, 100.75], [4.23, 100.60], [4.50, 100.62], [4.90, 100.48]]],
     periods: [
-      [1500, 'local', 'Malay rule (the Perak sultanate is founded around 1528)'],
-      [1874, 'british', 'Pangkor Treaty puts a British Resident in charge'],
-      [1941, 'japan', 'Japanese occupation'],
+      [1500, 'local', 'Malay rule (the Perak sultanate is founded around 1528); the Dutch hold a tin fort on Pangkor 1670–1690'],
+      [1874, 'british', 'Pangkor Engagement (20 Jan 1874) puts a British Resident in charge'],
+      [1941, 'japan', 'Ipoh falls to Japan, 26 Dec 1941'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "Perak's tin made it a prize. A fight over the throne, and clashes between Chinese mining societies, gave Britain an opening: the 1874 Pangkor Treaty put a British Resident in charge of everything except Malay religion and custom. Resistance followed, and the first Resident, J.W.W. Birch, was killed at Pasir Salak in 1875."
+    story: "Perak's wealth was always tin. The Dutch built a fort on Pangkor in 1670 to control it, and Malays destroyed it in 1690. Long Jaafar's 1848 tin strike in Larut set off wars that drew Britain in at Pangkor in 1874. On 2 November 1875 Resident J.W.W. Birch was killed at Pasir Salak on Dato' Maharaja Lela's orders."
   },
   {
     id: 'kelantan', name: 'Kelantan', label: [5.40, 101.95],
     shape: [[N.T3, [6.05, 101.75], N.KT, [6.20, 102.20], [6.05, 102.38], N.KTr, N.KT2, N.KTP, N.KP2, N.KPP, N.KK]],
     periods: [
-      [1500, 'local', 'Kelantan sultanate, sending tribute to Siam'],
-      [1902, 'siam', 'Siam places an adviser in the state'],
-      [1909, 'british', 'Anglo-Siamese Treaty passes Kelantan to Britain'],
-      [1941, 'japan', 'Japanese troops land at Kota Bharu, 8 December 1941'],
-      [1943, 'siam', 'Japan hands the state to Thailand'],
+      [1500, 'tributary', 'Kelantan sultanate, sending tribute to Siam'],
+      [1903, 'siam', 'A Siamese-appointed adviser takes up his post (Anglo-Siamese Declaration, 6 Oct 1902)'],
+      [1909, 'british', TREATY_1909],
+      [1941, 'japan', 'Japanese troops land at Kota Bharu, 8 Dec 1941'],
+      [1943, 'thai', THAI],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Kelantan paid tribute to Siam for much of the 1800s, and in 1902 Siam placed an adviser in the state. The 1909 Anglo-Siamese Treaty moved Kelantan to Britain. On 8 December 1941, Japanese troops landed at Kota Bharu, starting the invasion of Malaya.'
+    story: "Kelantan sent tribute to Siam but ran its own affairs until a 1902 Anglo-Siamese deal placed a Siamese-appointed adviser at its court. It passed to Britain in 1909. In April 1915 Tok Janggut led about 2,000 farmers against new taxes and was killed on 24 May. Japan's invasion began on its beaches in 1941."
   },
   {
     id: 'terengganu', name: 'Terengganu', label: [4.92, 102.93], labelSize: 8,
     shape: [[N.KTr, [5.60, 102.80], [5.33, 103.14], [5.05, 103.35], [4.76, 103.42], N.TPc, N.TP1, N.TP2, N.KTP, N.KT2]],
     periods: [
-      [1500, 'local', 'Terengganu sultanate, sending tribute to Siam'],
-      [1909, 'british', 'Passed to Britain; accepts a British Adviser only in 1919'],
-      [1941, 'japan', 'Japanese occupation'],
-      [1943, 'siam', 'Japan hands the state to Thailand'],
+      [1500, 'tributary', 'Terengganu sultanate; it called its gold flowers to Siam a symbolic gift'],
+      [1909, 'partial', 'Passed to Britain by the 1909 treaty, but only a British Agent until 1919'],
+      [1919, 'british', 'J.L. Humphreys becomes the first British Adviser'],
+      [1941, 'japan', 'Japanese occupation from December 1941'],
+      [1943, 'thai', THAI],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Terengganu also sent tribute to Siam until the 1909 treaty transferred it to Britain, though it held out until 1919 before accepting a British Adviser. In 1928 farmers rose against new colonial land and forest rules, an uprising linked to the religious teacher Haji Abdul Rahman Limbong.'
+    story: 'Terengganu held colonial control at arm’s length longer than any other peninsular state. It called its gold-flower gifts to Siam symbolic, and although Siam handed it to Britain in 1909, it accepted a British Adviser only in 1919. New land laws then fuelled rural protests led by the religious teacher Haji Abdul Rahman Limbong, peaking in 1928.'
   },
   {
     id: 'pahang', name: 'Pahang', label: [3.75, 102.65],
     shape: [[N.KPP, N.KP2, N.KTP, N.TP2, N.TP1, N.TPc, [3.80, 103.33], [3.49, 103.40], [3.05, 103.45],
              N.PJc, N.PJ1, N.PJ2, N.PJN, N.PN1, N.PNS, N.PS1, N.PS3, N.PPS, N.PH1]],
     periods: [
-      [1500, 'local', 'Pahang sultanate'],
-      [1888, 'british', 'A British Resident is appointed'],
-      [1942, 'japan', 'Japanese occupation'],
+      [1500, 'local', 'Pahang sultanate (within the Johor realm until 1861)'],
+      [1888, 'british', 'A British Resident is accepted after the murder of Goh Hui'],
+      [1942, 'japan', 'Japanese occupation from early 1942 (Kuantan falls around the new year)'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "Pahang accepted a British Resident in 1888 under heavy pressure. Local chiefs rose against the new rules in the Pahang War (1891–1895), led by figures such as Dato' Bahaman and Mat Kilau."
+    story: "Pahang resisted longer than its neighbours. Only after Goh Hui, a British subject, was murdered near the palace in 1888 did Sultan Ahmad accept a Resident. From 1891 Dato' Bahaman, Tok Gajah and the young Mat Kilau waged a jungle war, sacking Kuala Lipis in 1892, until they were driven out in 1895."
   },
   {
     id: 'selangor', name: 'Selangor', label: [3.30, 101.10], labelAnchor: 'end', labelOutside: true,
     shape: [[N.PPS, N.PS3, N.PS1, N.PNS, N.SN1, N.SNc, [3.00, 101.39], [3.34, 101.25], [3.55, 101.05], N.SB, N.PS2]],
     periods: [
-      [1500, 'local', 'Malay chiefs (the Selangor sultanate begins in 1766)'],
-      [1874, 'british', 'A British Resident is placed after the Klang War'],
-      [1942, 'japan', 'Japanese occupation'],
+      [1500, 'local', 'Malay chiefs (the Bugis-founded Selangor sultanate begins in 1766)'],
+      [1874, 'british', 'A British Resident after the Klang War (formally appointed Jan 1875)'],
+      [1942, 'japan', 'Kuala Lumpur falls to Japan, 11 Jan 1942'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Tin mining around Klang and Kuala Lumpur set off the Klang War (1867–1874) between rival Malay chiefs. Britain used the unrest to place a Resident in Selangor in 1874, and Kuala Lumpur later became the capital of the Federated Malay States (1896).'
+    story: 'Bugis nobles founded Selangor, which became a sultanate in 1766. Its tin rush brought thousands of Chinese miners and pitted rival princes against each other in the Klang War. Kapitan Yap Ah Loy rebuilt Kuala Lumpur after it burned. From 1874 British Residents "advised" the Sultan, and KL became capital of the Federated Malay States.'
   },
   {
     id: 'ns', name: 'Negeri Sembilan', label: [2.47, 101.76], labelAnchor: 'end', labelOutside: true,
     shape: [[N.PNS, N.PN1, N.PJN, N.MNJ, N.NM2, N.NM1, N.NMc, [2.52, 101.80], N.SNc, N.SN1]],
     periods: [
-      [1500, 'local', 'A confederation of small Malay states'],
-      [1895, 'british', 'The whole confederation is under British control (Sungai Ujong first, in 1874)'],
-      [1942, 'japan', 'Japanese occupation'],
+      [1500, 'local', 'A confederation of small Minangkabau chiefdoms'],
+      [1874, 'partial', 'Sungai Ujong accepts a British Resident; the other chiefdoms follow one by one'],
+      [1895, 'british', 'The chiefdoms are federated as one British-protected state'],
+      [1942, 'japan', 'Japanese occupation from January 1942'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "Negeri Sembilan, 'nine states', is a confederation with Minangkabau roots and its own adat perpatih customs. Britain took control piece by piece: Sungai Ujong accepted a Resident in 1874, and by 1895 the whole confederation was under British control."
+    story: 'The "nine states" were settled by Minangkabau migrants from Sumatra, whose matrilineal Adat Perpatih still shapes local custom. Britain stepped into a tin-fuelled dispute in Sungai Ujong in 1874 and absorbed the neighbouring chiefdoms one by one until they were federated as a single British-protected state in 1895.'
   },
   {
     id: 'melaka', name: 'Melaka', label: [2.02, 102.12], labelAnchor: 'end', small: true,
     shape: [[N.NMc, N.NM1, N.NM2, N.MNJ, N.MJ1, N.MJc, [2.19, 102.25], [2.30, 102.10]]],
     periods: [
       [1500, 'local', 'The Melaka Sultanate at its height'],
-      [1511, 'portuguese', 'Portuguese capture Melaka'],
-      [1641, 'dutch', 'Dutch take Melaka, with help from Johor'],
-      [1795, 'british', 'Britain takes over during the Napoleonic Wars'],
+      [1511, 'portuguese', 'Afonso de Albuquerque captures Melaka'],
+      [1641, 'dutch', 'The Dutch, with Johor troops, take Melaka on 14 Jan 1641'],
+      [1795, 'british', 'British custody during the Napoleonic Wars (Kew Letters)'],
       [1818, 'dutch', 'Returned to the Dutch'],
-      [1824, 'british', 'Anglo-Dutch Treaty hands Melaka to Britain; a Straits Settlement from 1826'],
-      [1942, 'japan', 'Japanese occupation'],
+      [1825, 'british', 'Handed to Britain on 1 Mar 1825 (Anglo-Dutch Treaty, 1824); a Straits Settlement from 1826'],
+      [1942, 'japan', 'Falls to Japan around 15 Jan 1942'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Melaka was the great port of the region until the Portuguese captured it in 1511. The Dutch, with help from Johor, took it in 1641. Britain held it during the Napoleonic Wars, and the Anglo-Dutch Treaty of 1824 handed it to Britain for good.'
+    story: "Melaka's port controlled the spice trade until the Portuguese seized it in 1511. The Dutch, with help from Johor, took it in 1641. Britain held it during the Napoleonic Wars and received it for good in 1824 in exchange for Bencoolen in Sumatra. Inland, the Naning chief Dol Said fought the British in 1831–32."
   },
   {
     id: 'johor', name: 'Johor', label: [1.95, 103.40],
@@ -189,24 +204,25 @@ const STATES = [
              N.MJc, N.MJ1, N.MNJ, N.PJN, N.PJ2, N.PJ1]],
     periods: [
       [1500, 'local', 'Part of the Melaka Sultanate, then the Johor sultanate from 1528'],
-      [1914, 'british', 'The sultan accepts a British General Adviser'],
-      [1942, 'japan', 'Japanese occupation'],
+      [1885, 'partial', 'Treaty of 11 Dec 1885: Britain controls foreign affairs, Johor runs itself'],
+      [1914, 'british', 'The Sultan must accept a British General Adviser (12 May 1914)'],
+      [1942, 'japan', 'Muar falls 15 Jan 1942; the last British troops leave on 31 Jan'],
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Johor rose from the remains of the Melaka Sultanate after 1511 and stayed independent the longest. Sultan Abu Bakar modernised the state and dealt with Britain as a partner, but in 1914 Johor had to accept a British General Adviser.'
+    story: "Founded by Melaka's exiled royal family, Johor spent a century fighting Portugal and Aceh before helping the Dutch take Melaka in 1641. In the 1800s Sultan Abu Bakar built Johor Bahru on wealth from Chinese-run gambier and pepper farms. Through diplomacy Johor kept its internal independence until it accepted a British General Adviser in 1914."
   },
   {
     id: 'singapore', name: 'Singapore', label: [1.06, 103.83], small: true,
     shape: [[[1.40, 103.66], [1.40, 103.92], [1.35, 104.02], [1.27, 103.92], [1.24, 103.75], [1.30, 103.63]]],
     periods: [
-      [1500, 'local', 'Part of the Melaka, then Johor, sultanates'],
-      [1819, 'british', 'Raffles sets up a British trading post; a Straits Settlement from 1826'],
-      [1942, 'japan', 'Falls to Japan on 15 February 1942'],
-      [1945, 'british', 'British rule returns; a separate Crown colony from 1946'],
-      [1963, 'independent', 'Joins Malaysia (leaves in 1965)']
+      [1500, 'local', 'Part of the Melaka, then Johor-Riau, sultanates'],
+      [1819, 'british', 'Raffles opens a trading post (6 Feb 1819); wholly British from 1824; a Straits Settlement from 1826'],
+      [1942, 'japan', 'Surrenders to Japan, 15 Feb 1942'],
+      [1945, 'british', 'British rule returns (surrender ceremony 12 Sept 1945); a separate Crown colony from 1946'],
+      [1963, 'independent', 'Joins Malaysia, 16 Sept 1963 (leaves 9 Aug 1965)']
     ],
-    story: 'Stamford Raffles set up a British trading post in 1819, and Singapore soon became the busiest of the Straits Settlements, and their capital from 1832. It fell to Japan in February 1942. Singapore joined Malaysia in 1963 but left in 1965 to become an independent country.'
+    story: 'In 1819 Stamford Raffles exploited a Johor succession dispute, recognising Tengku Hussein as sultan in return for the right to open a trading post. John Crawfurd’s 1824 treaty made the island wholly British, and by 1832 it was the capital of the Straits Settlements. It fell to Japan on 15 February 1942, joined Malaysia in 1963 and left in 1965.'
   },
   {
     id: 'sarawak', name: 'Sarawak', label: [2.35, 113.00],
@@ -216,13 +232,13 @@ const STATES = [
              [3.20, 113.05], [2.90, 112.10], [2.60, 111.55], [2.20, 111.25], [1.70, 111.30],
              [1.65, 110.95], [1.70, 110.40], [1.90, 109.95]]],
     periods: [
-      [1500, 'local', 'Part of the Brunei Sultanate'],
-      [1841, 'brooke', 'James Brooke becomes Rajah; a British protectorate from 1888'],
-      [1941, 'japan', 'Japanese occupation'],
-      [1945, 'british', 'British rule; ceded to Britain as a Crown colony in 1946'],
-      [1963, 'independent', 'Joins Malaysia']
+      [1500, 'local', 'Part of the Brunei Sultanate (Dayak communities inland largely autonomous)'],
+      [1841, 'brooke', 'James Brooke granted the Kuching area (24 Sept 1841); Sarawak grows in stages to 1905; a British protectorate from 1888'],
+      [1941, 'japan', 'Japan lands at Miri (16 Dec) and takes Kuching (24 Dec 1941)'],
+      [1945, 'british', 'British Military Administration; ceded to Britain as a Crown colony, 1 July 1946'],
+      [1963, 'independent', 'Joins Malaysia, 16 Sept 1963']
     ],
-    story: "Sarawak was part of the Brunei Sultanate until 1841, when the English adventurer James Brooke was made Rajah for helping end a local revolt. Three 'White Rajahs' ruled for a century, pushing the borders outward. In 1946 the last Rajah ceded Sarawak to Britain despite strong local protest."
+    story: 'In 1841 James Brooke was given the Kuching area for helping Brunei end a revolt. His family ruled as "White Rajahs" for a century, while the Iban leader Rentap (1853–63) and the Malay Sharif Masahor (1860–62) fought their expansion. Oil struck at Miri in 1910 made Sarawak a prize. After the 1946 cession to Britain, protest ended in Rosli Dhobi’s fatal stabbing of Governor Duncan Stewart in 1949.'
   },
   {
     id: 'sabah', name: 'Sabah', label: [5.35, 117.05],
@@ -232,12 +248,12 @@ const STATES = [
              [4.25, 115.80], N.SST, N.SS1]],
     periods: [
       [1500, 'local', 'Claimed by the Brunei and Sulu sultanates'],
-      [1881, 'british', 'British North Borneo Chartered Company; a protectorate from 1888'],
-      [1942, 'japan', 'Japanese occupation'],
-      [1945, 'british', 'British rule; a Crown colony from 1946'],
-      [1963, 'independent', 'Joins Malaysia']
+      [1881, 'british', 'Royal Charter (1 Nov 1881) for the British North Borneo Chartered Company, after the 1877–78 leases/cessions; a protectorate from 1888'],
+      [1942, 'japan', 'The Governor surrenders at Sandakan, 19 Jan 1942'],
+      [1945, 'british', 'British rule; a Crown colony from 15 July 1946'],
+      [1963, 'independent', 'Joins Malaysia, 16 Sept 1963']
     ],
-    story: 'Sabah was claimed by the sultanates of Brunei and Sulu. After leases to Western traders in 1877–78, the British North Borneo Chartered Company took control in 1881 and ran it as a business. Mat Salleh led a rebellion against company rule from 1894 to 1900.'
+    story: 'Claimed by both Brunei and Sulu, North Borneo was leased or ceded in 1877–78 and run from 1881 by a British chartered company. Mat Salleh fought its taxes until his death in 1900, and the Murut rose at Rundum in 1915. Under Japan came Albert Kwok’s 1943 Jesselton Revolt and the Sandakan death marches, which only six prisoners survived.'
   }
 ];
 

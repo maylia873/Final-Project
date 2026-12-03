@@ -88,6 +88,19 @@ function textColorFor(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111111' : '#F2F2F2';
 }
 
+// Striped rulers (tributary, partial British, Thai) use an SVG pattern on the map
+// and a CSS stripe on swatches; the others are a plain colour.
+function fillFor(key) {
+  return RULERS[key].stripe ? `url(#pattern-${key})` : RULERS[key].color;
+}
+
+function swatchBg(key) {
+  const r = RULERS[key];
+  return r.stripe
+    ? `repeating-linear-gradient(45deg, ${r.stripe} 0 2px, ${r.color} 2px 5px)`
+    : r.color;
+}
+
 function latestMoment(y) {
   let found = START_MOMENT;
   KEY_MOMENTS.forEach(m => { if (m.year <= y) found = m; });
@@ -104,6 +117,18 @@ function el(tag, attrs = {}, parent) {
 // ---------- Build the map (runs once) ----------
 function buildMap() {
   svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
+
+  // Diagonal stripe patterns for the striped rulers
+  const defs = el('defs', {}, svg);
+  Object.entries(RULERS).forEach(([key, r]) => {
+    if (!r.stripe) return;
+    const pattern = el('pattern', {
+      id: `pattern-${key}`, patternUnits: 'userSpaceOnUse',
+      width: 6, height: 6, patternTransform: 'rotate(45)'
+    }, defs);
+    el('rect', { width: 6, height: 6, fill: r.color }, pattern);
+    el('rect', { width: 2.2, height: 6, fill: r.stripe }, pattern);
+  });
 
   // Sea label + dashed line showing the shortened gap
   const sea = el('text', { class: 'sea-label', x: project([5.7, 106.4])[0], y: project([5.7, 106.4])[1] }, svg);
@@ -171,7 +196,7 @@ function buildLegend() {
   Object.entries(RULERS).forEach(([key, r]) => {
     const li = document.createElement('li');
     li.dataset.ruler = key;
-    li.innerHTML = `<span class="swatch" style="background:${r.color}"></span>${r.label}`;
+    li.innerHTML = `<span class="swatch" style="background:${swatchBg(key)}"></span>${r.label}`;
     legendEl.appendChild(li);
   });
 }
@@ -207,7 +232,7 @@ function render() {
     const { group, paths, label } = stateEls[state.id];
     present.add(ruler);
 
-    paths.forEach(p => p.style.fill = color);
+    paths.forEach(p => p.style.fill = fillFor(ruler));
     if (!state.small && !state.labelOutside) label.style.fill = textColorFor(color);
     group.setAttribute('aria-label', `${state.name}: ${RULERS[ruler].label} in ${year}`);
   });
@@ -242,11 +267,11 @@ function renderOverview(moment) {
   const order = Object.keys(RULERS).filter(k => counts[k]);
 
   const bar = order.map(k =>
-    `<span style="width:${counts[k] / total * 100}%;background:${RULERS[k].color}"></span>`
+    `<span style="width:${counts[k] / total * 100}%;background:${swatchBg(k)}"></span>`
   ).join('');
 
   const list = order.map(k =>
-    `<li><span class="swatch" style="background:${RULERS[k].color}"></span>${RULERS[k].label}
+    `<li><span class="swatch" style="background:${swatchBg(k)}"></span>${RULERS[k].label}
        <span class="count">${counts[k]} of ${total}</span></li>`
   ).join('');
 
@@ -278,7 +303,7 @@ function renderStatePanel(state) {
     const years = next ? `${p[0]}–${next[0]}` : `from ${p[0]}`;
     const r = RULERS[p[1]];
     return `<li><button type="button" data-year="${p[0]}" class="${i === now.index ? 'current' : ''}" title="${p[2]}">
-        <span class="swatch" style="background:${r.color}"></span>
+        <span class="swatch" style="background:${swatchBg(p[1])}"></span>
         <span class="p-years">${years}</span>
         <span class="p-label">${r.label}</span>
       </button></li>`;
@@ -290,7 +315,7 @@ function renderStatePanel(state) {
     <h2>${state.name}</h2>
     <div class="panel-grid">
       <div>
-        <p class="ruler-now"><span class="swatch" style="background:${ruler.color}"></span>
+        <p class="ruler-now"><span class="swatch" style="background:${swatchBg(now.ruler)}"></span>
           <span>In ${year}: <strong>${ruler.label}</strong></span></p>
         <p class="period-note">${now.note}</p>
         <p class="story">${state.story}</p>
@@ -335,7 +360,7 @@ function showTooltip(state, event) {
   const { ruler } = periodAt(state, year);
   const r = RULERS[ruler];
   tooltip.innerHTML = `<strong>${state.name}</strong>
-    <span><span class="swatch" style="background:${r.color}"></span>${r.label}</span>`;
+    <span><span class="swatch" style="background:${swatchBg(ruler)}"></span>${r.label}</span>`;
   tooltip.hidden = false;
 
   const cardBox = mapCard.getBoundingClientRect();
