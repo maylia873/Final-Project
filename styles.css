@@ -48,7 +48,8 @@
   --ink: #0A0A0A;
   --serif: 'Oldstyle HPLHS', Georgia, 'Times New Roman', serif;          /* headline type */
   --smallcaps: 'Oldstyle HPLHS Small Caps', 'Oldstyle HPLHS', Georgia, serif;
-  --sans: 'TGL Engschrift', 'Arial Narrow', 'Roboto Condensed', sans-serif; /* everything else */
+  --sans: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;                    /* information text */
+  --condensed: 'TGL Engschrift', 'Arial Narrow', 'Roboto Condensed', sans-serif; /* map labels, small caps labels */
 }
 
 * { box-sizing: border-box; }
@@ -59,8 +60,13 @@ body {
   color: var(--text);
   font-family: var(--sans);
   line-height: 1.5;
-  /* Engschrift is narrow with short lowercase letters, so scale it up to read
-     at a comfortable size (about 17% larger than the px sizes below). */
+  /* Scale the information text up slightly so it reads comfortably on the dark background */
+  font-size-adjust: 0.53;
+}
+
+/* Narrow Engschrift for map labels and small uppercase labels, scaled to match */
+.labels text, .eyebrow, .panel h3, .year-label {
+  font-family: var(--condensed);
   font-size-adjust: 0.56;
 }
 
@@ -165,7 +171,6 @@ body {
 .state.selected path { stroke: var(--accent); stroke-width: 2; }
 
 .labels text {
-  font-family: var(--sans);
   font-size: 9.5px;
   font-weight: 500;
   text-anchor: middle;
@@ -175,6 +180,61 @@ body {
 }
 
 .labels text.outside { fill: var(--muted); }
+
+/* A soft outline behind map labels so they stay readable over stripes
+   (script.js picks a dark or light outline to suit each fill) */
+.labels text {
+  paint-order: stroke;
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+}
+
+.labels text.outside { stroke: none; }
+
+/* Coloniser-name tags in the sea beside each state.
+   Border colour = the ruler's colour. Hidden for local rule and independence. */
+.ruler-tag { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+.ruler-tag.shown { opacity: 1; }
+
+.tag-box {
+  fill: rgba(17, 17, 17, 0.9);
+  stroke-width: 1.1;
+  transition: stroke 0.5s ease;
+}
+
+.tag-line {
+  stroke: var(--muted);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 2;
+}
+
+.tag-text {
+  font-family: var(--condensed);
+  font-size: 8.5px;
+  font-size-adjust: 0.56;
+  letter-spacing: 0.02em;
+  fill: var(--text);
+  dominant-baseline: middle;
+}
+
+/* Swapping straight from one power to another: the new name fades up */
+.ruler-tag.changed .tag-text,
+.ruler-tag.changed .tag-box {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tag-swap 0.6s ease both;
+}
+
+@keyframes tag-swap {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Ships that sail in when a new power arrives by sea */
+.arrival-ship { opacity: 0; pointer-events: none; transition: opacity 0.6s; }
+.arrival-ship.sailing { opacity: 1; }
+.arrival-pole { stroke: #2B2B2B; stroke-width: 0.8; }
+.arrival-flag { stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.4; }
 
 .neutral path { fill: #202020; stroke: var(--bg); stroke-width: 1; }
 .neutral text { fill: #5E5E5E; font-size: 9px; text-anchor: middle; }

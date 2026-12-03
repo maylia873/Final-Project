@@ -6,11 +6,12 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MIN_YEAR = 1500;
 const MAX_YEAR = 1963;
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Map projection: turns [latitude, longitude] into x/y pixels on the SVG.
 // East Malaysia (Borneo) is moved 4 degrees west so both parts fit side by side.
 const SCALE = 60;
-const LON_LEFT = 99.55, LON_RIGHT = 115.45;
+const LON_LEFT = 98.2, LON_RIGHT = 115.45; // extra sea on the left holds the west-coast tags
 const LAT_TOP = 7.3, LAT_BOTTOM = 0.7;
 const BORNEO_SHIFT = 4.0;
 const WIDTH = (LON_RIGHT - LON_LEFT) * SCALE;
@@ -188,8 +189,25 @@ function buildMap() {
     group.addEventListener('focus', () => showTooltip(state));
     group.addEventListener('blur', hideTooltip);
 
-    stateEls[state.id] = { group, paths, label };
+    stateEls[state.id] = { group, paths, label, tag: null, ruler: null };
   });
+
+  // Coloniser-name tags: a bordered box in the sea beside each state,
+  // with a thin dotted line pointing to the state's coast
+  const tagsGroup = el('g', { class: 'ruler-tags' }, svg);
+  STATES.forEach(state => {
+    if (!state.tag) return;
+    const g = el('g', { class: 'ruler-tag', 'aria-hidden': 'true' }, tagsGroup);
+    const line = el('line', { class: 'tag-line' }, g);
+    const rect = el('rect', { class: 'tag-box', rx: 2.5, ry: 2.5 }, g);
+    const [tx, ty] = project(state.tag.at);
+    const text = el('text', { class: 'tag-text', x: tx, y: ty }, g);
+    text.style.textAnchor = state.tag.align || 'middle';
+    stateEls[state.id].tag = { g, line, rect, text };
+  });
+
+  // Layer for the arrival ships (drawn above the labels)
+  shipsLayer = el('g', { class: 'ships' }, svg);
 
   // Small ship for the opening voyage (hidden until it sails)
   voyageShip = el('g', { class: 'voyage-ship', 'aria-hidden': 'true' }, svg);
@@ -235,11 +253,23 @@ function render() {
   STATES.forEach(state => {
     const { ruler } = periodAt(state, year);
     const color = RULERS[ruler].color;
-    const { group, paths, label } = stateEls[state.id];
+    const els = stateEls[state.id];
+    const { group, paths, label } = els;
     present.add(ruler);
 
     paths.forEach(p => p.style.fill = fillFor(ruler));
-    if (!state.small && !state.labelOutside) label.style.fill = textColorFor(color);
+    if (!state.small && !state.labelOutside) {
+      const ink = textColorFor(color);
+      // Light text gets a dark outline, dark text a light one
+      label.style.fill = ink;
+      label.style.stroke = ink === '#111111' ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.55)';
+    }
+
+    // When the ruler changes, update the coloniser tag beside the state
+    if (els.ruler !== ruler) {
+      updateTag(state, els, ruler);
+      els.ruler = ruler;
+    }
     group.setAttribute('aria-label', `${state.name}: ${RULERS[ruler].label} in ${year}`);
   });
 
@@ -252,6 +282,51 @@ function render() {
   });
 
   renderPanel(latestMoment(year));
+}
+
+// ---------- Coloniser tags ----------
+const NOT_COLONISER = ['local', 'independent'];
+const TAG_PAD_X = 4, TAG_PAD_Y = 2.5;
+
+function updateTag(state, els, ruler) {
+  const tag = els.tag;
+  if (!tag) return;
+  const show = !NOT_COLONISER.includes(ruler);
+  if (show) {
+    const r = RULERS[ruler];
+    tag.text.textContent = r.short || r.label;
+    tag.rect.style.stroke = r.stripe || r.color;
+    layoutTag(state, tag);
+    // Swapping straight from one power to another: fade the new name in
+    if (els.ruler !== null && !NOT_COLONISER.includes(els.ruler) && !REDUCE_MOTION) {
+      tag.g.classList.remove('changed');
+      tag.g.getBoundingClientRect(); // restart the animation
+      tag.g.classList.add('changed');
+    }
+  }
+  tag.g.classList.toggle('shown', show);
+}
+
+// Size the box around the name and draw the line from the box to the coast
+function layoutTag(state, tag) {
+  const b = tag.text.getBBox();
+  const x = b.x - TAG_PAD_X, y = b.y - TAG_PAD_Y;
+  const w = b.width + TAG_PAD_X * 2, h = b.height + TAG_PAD_Y * 2;
+  tag.rect.setAttribute('x', x.toFixed(1));
+  tag.rect.setAttribute('y', y.toFixed(1));
+  tag.rect.setAttribute('width', w.toFixed(1));
+  tag.rect.setAttribute('height', h.toFixed(1));
+
+  const [toX, toY] = project(state.tag.to);
+  const align = state.tag.align || 'middle';
+  let sx, sy;
+  if (align === 'end') { sx = x + w; sy = y + h / 2; }          // line leaves the right side
+  else if (align === 'start') { sx = x; sy = y + h / 2; }       // line leaves the left side
+  else { sx = x + w / 2; sy = toY > y ? y + h : y; }            // line leaves top or bottom
+  tag.line.setAttribute('x1', sx.toFixed(1));
+  tag.line.setAttribute('y1', sy.toFixed(1));
+  tag.line.setAttribute('x2', toX.toFixed(1));
+  tag.line.setAttribute('y2', toY.toFixed(1));
 }
 
 function renderPanel(moment) {
@@ -389,7 +464,11 @@ function hideTooltip() { tooltip.hidden = true; }
 
 // ---------- Slider + play button ----------
 function setYear(y) {
+  const prev = year;
   year = Math.max(MIN_YEAR, Math.min(MAX_YEAR, y));
+  // Moving forward past an arrival year sends that power's ship in
+  // (the opening voyage runs its own ship, so skip while it is sailing)
+  if (year > prev && !voyageFrame) sendArrivals(prev, year);
   render();
 }
 
@@ -420,6 +499,36 @@ function stopPlay() {
 
 playBtn.addEventListener('click', () => (playTimer ? stopPlay() : startPlay()));
 
+// ---------- Ship routes (shared by the opening voyage and the arrival ships) ----------
+// Turns a list of [lat, lon] points into a function that gives the x/y point
+// a fraction t (0 to 1) of the way along the route.
+function makeRoute(latLonPoints) {
+  const pts = latLonPoints.map(project);
+  const legs = [];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    legs.push(len);
+    total += len;
+  }
+  return function pointAt(t) {
+    let dist = t * total;
+    for (let i = 0; i < legs.length; i++) {
+      if (dist <= legs[i]) {
+        const f = dist / legs[i];
+        return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+      }
+      dist -= legs[i];
+    }
+    return pts[pts.length - 1];
+  };
+}
+
+// Slow start, slow stop
+function easeInOut(k) {
+  return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+}
+
 // ---------- Opening voyage: a ship sails down the Strait of Melaka to Melaka (1500 → 1511) ----------
 const VOYAGE_ROUTE = [[5.7, 99.15], [5.0, 99.75], [4.0, 100.3], [3.0, 100.9], [2.4, 101.6], [2.14, 102.16]];
 const VOYAGE_MS = 5000;
@@ -432,35 +541,15 @@ function startVoyage() {
   stopPlay();
   setYear(MIN_YEAR);
 
-  // Work out the length of each leg of the route
-  const pts = VOYAGE_ROUTE.map(project);
-  const legs = [];
-  let total = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    legs.push(len);
-    total += len;
-  }
-
-  function pointAt(dist) {
-    for (let i = 0; i < legs.length; i++) {
-      if (dist <= legs[i]) {
-        const t = dist / legs[i];
-        return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t];
-      }
-      dist -= legs[i];
-    }
-    return pts[pts.length - 1];
-  }
-
+  const pointAt = makeRoute(VOYAGE_ROUTE);
   let startTime = null;
   voyageShip.classList.add('sailing');
 
   function step(now) {
     if (startTime === null) startTime = now;
     const k = Math.min(1, (now - startTime) / VOYAGE_MS);
-    const eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // slow start, slow stop
-    const [x, y] = pointAt(eased * total);
+    const eased = easeInOut(k);
+    const [x, y] = pointAt(eased);
     voyageShip.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
 
     const shownYear = MIN_YEAR + Math.floor(eased * 11); // years tick from 1500 towards 1511
@@ -469,13 +558,55 @@ function startVoyage() {
     if (k < 1) {
       voyageFrame = requestAnimationFrame(step);
     } else {
-      voyageFrame = null;
-      setYear(1511); // arrive: Melaka turns Portuguese
-      Sound.bell();  // ship's bell on arrival
+      setYear(1511);       // arrive: Melaka turns Portuguese (while voyageFrame is still set,
+      voyageFrame = null;  // so no second "arrival" ship is sent)
+      Sound.bell();        // ship's bell on arrival
       voyageTimer = setTimeout(() => voyageShip.classList.remove('sailing'), 3500);
     }
   }
   voyageFrame = requestAnimationFrame(step);
+}
+
+// ---------- Arrival ships ----------
+// Each time the timeline moves forward past a year in VOYAGES (data.js),
+// a ship flying that power's colour sails in to the coast, then fades away.
+const ARRIVAL_MS = 3200;
+let shipsLayer = null;
+
+function sendArrivals(fromYear, toYear) {
+  if (REDUCE_MOTION || !shipsLayer) return;
+  // Only the last few if a big jump skips past many years at once
+  VOYAGES.filter(v => v.year > fromYear && v.year <= toYear).slice(-3).forEach(sailArrival);
+}
+
+function sailArrival(voyage) {
+  const ruler = RULERS[voyage.ruler];
+  const ship = el('g', { class: 'arrival-ship', 'aria-hidden': 'true' }, shipsLayer);
+  const bob = el('g', { class: 'voyage-bob' }, ship);
+  el('use', { href: '#ship', x: -24, y: -31, width: 48, height: 36 }, bob);
+  // A flag in the power's colour on top of the mainmast
+  el('line', { x1: -2.4, y1: -28.5, x2: -2.4, y2: -39, class: 'arrival-pole' }, bob);
+  el('path', { d: 'M-2.4 -39 L-15 -35.5 L-2.4 -32 Z', fill: ruler.stripe || ruler.color, class: 'arrival-flag' }, bob);
+
+  const pointAt = makeRoute(voyage.route);
+  let startTime = null;
+
+  function step(now) {
+    if (startTime === null) { startTime = now; ship.classList.add('sailing'); }
+    const k = Math.min(1, (now - startTime) / ARRIVAL_MS);
+    const [x, y] = pointAt(easeInOut(k));
+    ship.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    if (k < 1) {
+      requestAnimationFrame(step);
+    } else {
+      // Rest at the coast for a moment, then fade out and remove
+      setTimeout(() => {
+        ship.classList.remove('sailing');
+        setTimeout(() => ship.remove(), 700);
+      }, 1400);
+    }
+  }
+  requestAnimationFrame(step);
 }
 
 function cancelVoyage() {
@@ -490,3 +621,8 @@ buildMap();
 buildLegend();
 buildTicks();
 setYear(MIN_YEAR);
+
+// Tag boxes are sized to their text, so re-measure once the fonts have loaded
+document.fonts.ready.then(() => {
+  STATES.forEach(s => { const els = stateEls[s.id]; if (els.tag && els.tag.text.textContent) layoutTag(s, els.tag); });
+});
