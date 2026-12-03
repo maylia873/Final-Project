@@ -6,15 +6,17 @@
    Edit the history here — script.js reads everything from this file.
    ========================================================= */
 
+// Grayscale theme: local rule is gray and independence is white, so colour only
+// appears where a foreign power was in control. Those colours are kept muted.
 const RULERS = {
-  local:       { label: 'Local Malay rule',    color: '#6B665C' },
-  portuguese:  { label: 'Portuguese',          color: '#8E5FA6' },
-  dutch:       { label: 'Dutch',               color: '#D9773A' },
-  british:     { label: 'British',             color: '#3F72AF' },
-  siam:        { label: 'Siam',                color: '#D4A03C' },
-  brooke:      { label: 'Brooke Rajahs',       color: '#8BA06A' },
-  japan:       { label: 'Japanese occupation', color: '#B5402F' },
-  independent: { label: 'Independent',         color: '#EDE3CF' }
+  local:       { label: 'Local Malay rule',    color: '#555555' },
+  portuguese:  { label: 'Portuguese',          color: '#8C7BA0' },
+  dutch:       { label: 'Dutch',               color: '#B08A6A' },
+  british:     { label: 'British',             color: '#6F8CA8' },
+  siam:        { label: 'Siam',                color: '#B5A46E' },
+  brooke:      { label: 'Brooke Rajahs',       color: '#809478' },
+  japan:       { label: 'Japanese occupation', color: '#A66B65' },
+  independent: { label: 'Independent',         color: '#E6E6E6' }
 };
 
 /* Shared border points [latitude, longitude].

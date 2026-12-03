@@ -7,30 +7,30 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Ship drawing, reused by the intro and by the map -->
+  <!-- Ship drawing (grayscale), reused by the intro and by the map -->
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="ship" viewBox="0 0 240 180">
       <!-- mirrored so the ship faces right, the way it sails -->
       <g transform="translate(240 0) scale(-1 1)">
-      <g fill="#3B2A1C">
+      <g fill="#2B2B2B">
         <rect x="76" y="30" width="4" height="96"/>
         <rect x="130" y="12" width="5" height="114"/>
         <rect x="180" y="44" width="4" height="82"/>
       </g>
-      <line x1="200" y1="116" x2="236" y2="94" stroke="#3B2A1C" stroke-width="3" stroke-linecap="round"/>
-      <path d="M132 14 L232 96 M132 14 L22 106 M78 32 L22 106" stroke="#5C4632" stroke-width="1" fill="none"/>
-      <path d="M78 34 L52 100 L104 96 Z" fill="#E2D6BD"/>
-      <path d="M110 22 Q132 27 155 22 L157 36 Q132 42 108 36 Z" fill="#EDE3CF"/>
-      <path d="M104 42 Q132 49 161 42 L165 90 Q132 101 100 90 Z" fill="#EDE3CF"/>
-      <path d="M164 52 Q182 57 200 52 L203 92 Q182 101 161 92 Z" fill="#EDE3CF"/>
-      <path d="M135 12 L158 17 L135 22 Z" fill="#B5402F"/>
-      <path d="M10 104 L60 104 L64 118 L194 118 L198 108 L228 106 L214 146 Q128 162 38 148 Z" fill="#6B4A2E"/>
-      <path d="M22 128 Q120 136 220 124" stroke="#D9A441" stroke-width="3" fill="none"/>
-      <g fill="#3B2A1C">
+      <line x1="200" y1="116" x2="236" y2="94" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M132 14 L232 96 M132 14 L22 106 M78 32 L22 106" stroke="#555555" stroke-width="1" fill="none"/>
+      <path d="M78 34 L52 100 L104 96 Z" fill="#CFCFCF"/>
+      <path d="M110 22 Q132 27 155 22 L157 36 Q132 42 108 36 Z" fill="#E4E4E4"/>
+      <path d="M104 42 Q132 49 161 42 L165 90 Q132 101 100 90 Z" fill="#E4E4E4"/>
+      <path d="M164 52 Q182 57 200 52 L203 92 Q182 101 161 92 Z" fill="#E4E4E4"/>
+      <path d="M135 12 L158 17 L135 22 Z" fill="#9E9E9E"/>
+      <path d="M10 104 L60 104 L64 118 L194 118 L198 108 L228 106 L214 146 Q128 162 38 148 Z" fill="#4A4A4A"/>
+      <path d="M22 128 Q120 136 220 124" stroke="#7A7A7A" stroke-width="2" fill="none"/>
+      <g fill="#2B2B2B">
         <circle cx="70" cy="136" r="3"/><circle cx="100" cy="138" r="3"/>
         <circle cx="130" cy="138" r="3"/><circle cx="160" cy="136" r="3"/>
       </g>
@@ -38,29 +38,82 @@
     </symbol>
   </svg>
 
-  <!-- INTRO: a ship at sea. "Set sail" sends it off, then it sails into Melaka on the map -->
-  <section id="intro" class="intro" aria-labelledby="intro-title">
-    <div class="stars"></div>
-    <div class="moon"></div>
+  <!-- Sound controls, bottom-right (appear once sound starts): vertical volume slider + mute button -->
+  <div id="sound-controls" class="sound-controls" hidden>
+  <div class="volume-wrap">
+    <input id="volume" class="volume" type="range" min="0" max="100" step="1" value="80" aria-label="Volume">
+  </div>
+  <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Mute sound">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+      <g class="icon-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M16 8.5a4.5 4.5 0 0 1 0 7"/><path d="M18.5 6a8 8 0 0 1 0 12"/>
+      </g>
+      <g class="icon-off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M16 9l5 6M21 9l-5 6"/>
+      </g>
+    </svg>
+  </button>
+  </div>
 
-    <div class="intro-text">
-      <p class="eyebrow">1500 · The Strait of Melaka</p>
-      <h1 id="intro-title" class="intro-title">Penjajahan</h1>
-      <p class="intro-lede">In 1511, Portuguese ships sailed into Melaka. Over the next 450 years, foreign powers took the land piece by piece, until Merdeka.</p>
-      <div class="intro-actions">
-        <button id="set-sail" class="btn-primary" type="button">Set sail</button>
-        <button id="skip-intro" class="btn-link" type="button">Skip intro</button>
+  <!-- OPENING: three screens you scroll down through -->
+  <div id="opening" class="opening">
+
+    <!-- SCREEN 1: sound on -->
+    <section id="sound-screen" class="screen sound-screen" aria-label="Sound notice">
+      <div class="screen-inner">
+        <img class="headphones" src="Assets/headphones.png" alt="" width="583" height="571">
+        <p class="sound-text">Best experienced with sound on</p>
       </div>
-    </div>
+      <button id="sound-continue" class="scroll-cue" type="button" data-next aria-label="Scroll to continue">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </section>
 
-    <div class="ship-wrap">
-      <svg class="ship" viewBox="0 0 240 180" aria-hidden="true"><use href="#ship" width="240" height="180"/></svg>
-    </div>
+    <!-- SCREEN 2: quote over a faded photo of Tugu Negara -->
+    <section id="quote-screen" class="screen quote-screen" aria-label="Quote">
+      <img class="quote-bg" src="Assets/tugu-negara.jpg" alt="">
+      <div class="screen-inner">
+        <figure class="quote">
+          <blockquote>
+            <p>“In the twenty-five years that have passed since the ending of the World War when the people of this country emerged from generations of humiliation under foreign occupation, we have accomplished much to our credit, overcome many difficulties and changed the course of our history.”</p>
+          </blockquote>
+          <figcaption>Tunku Abdul Rahman</figcaption>
+        </figure>
+      </div>
+      <button id="quote-continue" class="scroll-cue" type="button" data-next aria-label="Scroll to continue">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </section>
 
-    <div class="wave wave-back"></div>
-    <div class="wave wave-mid"></div>
-    <div class="wave wave-front"></div>
-  </section>
+    <!-- SCREEN 3: a ship at sea. "Set sail" sends it off, then it sails into Melaka on the map -->
+    <section id="intro" class="screen intro" aria-labelledby="intro-title">
+      <div class="moon"></div>
+
+      <div class="intro-text">
+        <p class="eyebrow">1500 · The Strait of Melaka</p>
+        <h1 id="intro-title" class="intro-title">Penjajahan</h1>
+        <p class="intro-lede">In 1511, Portuguese ships sailed into Melaka. Over the next 450 years, foreign powers took the land piece by piece, until Merdeka.</p>
+        <div class="intro-actions">
+          <button id="set-sail" class="btn-primary" type="button">Set sail</button>
+          <button id="skip-intro" class="btn-link" type="button">Skip intro</button>
+        </div>
+      </div>
+
+      <div class="ship-wrap">
+        <svg class="ship" viewBox="0 0 240 180" aria-hidden="true"><use href="#ship" width="240" height="180"/></svg>
+      </div>
+
+      <div class="wave wave-back"></div>
+      <div class="wave wave-mid"></div>
+      <div class="wave wave-front"></div>
+    </section>
+
+  </div>
 
   <main class="layout">
     <!-- MAP -->
@@ -92,6 +145,7 @@
     <aside id="panel" class="panel"></aside>
   </main>
 
+  <script src="sound.js"></script>
   <script src="data.js"></script>
   <script src="script.js"></script>
   <script src="intro.js"></script>

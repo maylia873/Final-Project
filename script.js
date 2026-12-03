@@ -60,7 +60,7 @@ function textColorFor(hex) {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1C1B17' : '#F3EDE0';
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111111' : '#F2F2F2';
 }
 
 function latestMoment(y) {
@@ -407,6 +407,7 @@ function startVoyage() {
     } else {
       voyageFrame = null;
       setYear(1511); // arrive: Melaka turns Portuguese
+      Sound.bell();  // ship's bell on arrival
       voyageTimer = setTimeout(() => voyageShip.classList.remove('sailing'), 3500);
     }
   }
