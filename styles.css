@@ -600,12 +600,16 @@ body.intro-open { overflow: hidden; }
   font-weight: 500;
   font-size: clamp(20px, 3vw, 28px);
   color: var(--text);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
 
 /* Screen 2 */
+.sound-screen,
 .quote-screen { background: #0B0B0B; }
 
-/* Black-and-white photo, darkened so the quote stands out */
+/* Black-and-white photos (flag on screen 1, Tugu Negara on screen 2),
+   darkened so the text stands out */
+.sound-bg,
 .quote-bg,
 .intro-bg {
   position: absolute;
@@ -620,8 +624,10 @@ body.intro-open { overflow: hidden; }
 
 .intro-bg { filter: none; opacity: 1; animation: none; }
 
+.sound-screen.in-view .sound-bg,
 .quote-screen.in-view .quote-bg { animation-play-state: running; }
 
+.sound-screen::after,
 .quote-screen::after {
   content: '';
   position: absolute;
