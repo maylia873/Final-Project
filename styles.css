@@ -1,3 +1,41 @@
+/* ---------- Fonts (files in Assets/fonts) ----------
+   TGL 0-1451 Engschrift: body text, labels, buttons, map names
+   Oldstyle HPLHS: quotes, titles, the year and other headline type */
+@font-face {
+  font-family: 'TGL Engschrift';
+  src: url('Assets/fonts/tgl-0-1451-engschrift.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oldstyle HPLHS';
+  src: url('Assets/fonts/oldstyle-hplhs.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oldstyle HPLHS';
+  src: url('Assets/fonts/oldstyle-hplhs-italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oldstyle HPLHS Small Caps';
+  src: url('Assets/fonts/oldstyle-hplhs-smallcaps.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  /* This font's numbers are broken, so skip digits 0–9 (U+0030–0039):
+     they fall back to the regular Oldstyle font. */
+  unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+
 /* ---------- Colours & fonts: grayscale, minimal ---------- */
 :root {
   --bg: #111111;
@@ -8,8 +46,9 @@
   --muted: #7E7E7E;
   --accent: #FFFFFF;
   --ink: #0A0A0A;
-  --serif: 'Fraunces', Georgia, serif;
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Oldstyle HPLHS', Georgia, 'Times New Roman', serif;          /* headline type */
+  --smallcaps: 'Oldstyle HPLHS Small Caps', 'Oldstyle HPLHS', Georgia, serif;
+  --sans: 'TGL Engschrift', 'Arial Narrow', 'Roboto Condensed', sans-serif; /* everything else */
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +59,14 @@ body {
   color: var(--text);
   font-family: var(--sans);
   line-height: 1.5;
+  /* Engschrift is narrow with short lowercase letters, so scale it up to read
+     at a comfortable size (about 17% larger than the px sizes below). */
+  font-size-adjust: 0.56;
 }
+
+/* Oldstyle headline type keeps its exact sizes */
+.map-year, .sea-label, .panel h2, .event-year, .sound-text,
+.quote p, .quote figcaption, .intro-title { font-size-adjust: none; }
 
 .eyebrow {
   margin: 0 0 12px;
@@ -648,13 +694,13 @@ body.intro-open { overflow: hidden; }
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
 
+/* Attribution in Oldstyle small caps */
 .quote figcaption {
   margin-top: 24px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-family: var(--smallcaps);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
 }
 
 .quote figcaption::before { content: '— '; }
