@@ -689,23 +689,6 @@ body.intro-open { overflow: hidden; }
   background: #D4D4D4;
 }
 
-.sound-toggle {
-  position: absolute;
-  z-index: 5;
-  top: 16px;
-  right: 16px;
-  padding: 6px 14px;
-  border: 1px solid rgba(239, 232, 218, 0.35);
-  border-radius: 999px;
-  background: rgba(15, 18, 22, 0.5);
-  color: var(--text);
-  font: 13px var(--sans);
-  cursor: pointer;
-}
-
-.sound-toggle:hover { border-color: var(--text); }
-.sound-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-
 .intro-text {
   position: relative;
   z-index: 4;
