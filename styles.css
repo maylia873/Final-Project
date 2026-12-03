@@ -606,7 +606,8 @@ body.intro-open { overflow: hidden; }
 .quote-screen { background: #0B0B0B; }
 
 /* Black-and-white photo, darkened so the quote stands out */
-.quote-bg {
+.quote-bg,
+.intro-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -616,6 +617,8 @@ body.intro-open { overflow: hidden; }
   opacity: 0.5;
   animation: slow-zoom 30s ease-out both paused;
 }
+
+.intro-bg { filter: none; opacity: 1; animation: none; }
 
 .quote-screen.in-view .quote-bg { animation-play-state: running; }
 
@@ -664,6 +667,12 @@ body.intro-open { overflow: hidden; }
   background: linear-gradient(to bottom, #0A0A0A 0%, #111111 60%, #151515 100%);
 }
 
+.intro-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(6, 12, 18, 0.75) 0%, rgba(6, 12, 18, 0.35) 50%, rgba(6, 12, 18, 0) 75%);
+}
+
 .moon {
   position: absolute;
   top: 11%;
@@ -674,9 +683,22 @@ body.intro-open { overflow: hidden; }
   background: #D4D4D4;
 }
 
-@media (max-width: 600px) {
-  .moon { top: auto; bottom: 300px; right: 14%; }
+.sound-toggle {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  right: 16px;
+  padding: 6px 14px;
+  border: 1px solid rgba(239, 232, 218, 0.35);
+  border-radius: 999px;
+  background: rgba(15, 18, 22, 0.5);
+  color: var(--text);
+  font: 13px var(--sans);
+  cursor: pointer;
 }
+
+.sound-toggle:hover { border-color: var(--text); }
+.sound-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .intro-text {
   position: relative;
@@ -711,6 +733,9 @@ body.intro-open { overflow: hidden; }
 }
 
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   padding: 12px 30px;
   border: 1px solid var(--text);
   border-radius: 999px;
@@ -722,6 +747,17 @@ body.intro-open { overflow: hidden; }
 }
 
 .btn-primary:hover { background: var(--text); color: var(--ink); }
+
+.btn-primary .wheel {
+  width: 28px;
+  height: 28px;
+  transition: transform 0.6s ease;
+}
+
+.btn-primary:hover .wheel { transform: rotate(90deg); }
+.intro.sailing .btn-primary .wheel { animation: spin 1.2s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
 
 .btn-link {
   padding: 8px 0;
@@ -743,9 +779,9 @@ body.intro-open { overflow: hidden; }
 .ship-wrap {
   position: absolute;
   z-index: 2;
-  left: 50%;
-  bottom: 56px;
-  width: clamp(200px, 30vw, 340px);
+  left: 70%;
+  bottom: 24px;
+  width: clamp(240px, 38vw, 520px);
   transform: translateX(-50%);
   transition: transform 2.2s cubic-bezier(0.55, 0, 0.8, 0.3);
 }
@@ -758,6 +794,7 @@ body.intro-open { overflow: hidden; }
   height: auto;
   overflow: visible;
   transform-origin: 50% 85%;
+  filter: brightness(0.8) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
   animation: bob 4s ease-in-out infinite;
 }
 
@@ -787,7 +824,6 @@ body.intro-open { overflow: hidden; }
   to   { background-position-x: -320px; }
 }
 
-.wave-back {
   z-index: 1;
   height: 150px;
   background: #1A1A1A;
