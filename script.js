@@ -56,7 +56,7 @@ function posToYear(pos) {
 // ---------- Page elements ----------
 const svg = document.getElementById('map');
 const slider = document.getElementById('slider');
-const yearEl = document.getElementById('year');
+let yearEl = null; // the big year number, created inside the map by buildMap()
 const legendEl = document.getElementById('legend');
 const panel = document.getElementById('panel');
 const tooltip = document.getElementById('tooltip');
@@ -136,6 +136,12 @@ function buildMap() {
   const [gx, gy1] = project([3.4, 105.0]);
   const [, gy2] = project([0.9, 105.0]);
   el('line', { class: 'gap-line', x1: gx, y1: gy1, x2: gx, y2: gy2 }, svg);
+
+  // Big year number in the empty corner below Sabah and right of Sarawak.
+  // Right edge sits under Sabah's east coast; baseline near the bottom of the map.
+  yearEl = el('text', {
+    id: 'year', class: 'map-year', x: WIDTH - 12, y: HEIGHT - 22
+  }, svg);
 
   const statesGroup = el('g', { class: 'states' }, svg);
 
