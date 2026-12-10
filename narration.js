@@ -52,14 +52,30 @@ const Narrator = (function () {
 
   function hideBox() {
     box.classList.remove('shown');
-    hideTimer = setTimeout(() => { box.hidden = true; }, 400);
+    hideTimer = setTimeout(() => { box.hidden = true; }, 800);
   }
 
   function showLine(text) {
     lineEl.classList.remove('in');
+    if (box.classList.contains('finale')) { showWords(text); return; }
     lineEl.textContent = text;
     lineEl.getBoundingClientRect();     // restart the fade
     lineEl.classList.add('in');
+  }
+
+  // For the independence narration: one span per word, so the words can appear
+  // one after another (see .captions-word in styles.css)
+  function showWords(text) {
+    const line = document.createElement('span');
+    text.split(/\s+/).forEach((word, i) => {
+      const span = document.createElement('span');
+      span.className = 'captions-word';
+      span.style.setProperty('--i', i);
+      span.textContent = word;
+      if (i) line.append(' ');
+      line.append(span);
+    });
+    lineEl.replaceChildren(line);
   }
 
   // ---------- Choosing a voice ----------
@@ -109,6 +125,7 @@ const Narrator = (function () {
     if (item.voice && item.subtitles) lines = item.subtitles.map(s => s[1]);
     else lines = lines.flatMap(splitLongLine);
     current = { key, lines, item, index: 0 };
+    box.classList.toggle('finale', !!item.finale);
     showBox(title);
     notify();
     const t = token;

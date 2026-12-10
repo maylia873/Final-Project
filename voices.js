@@ -43,6 +43,7 @@ const INDEPENDENCE = {
   ]
 };
 INDEPENDENCE.title = 'Independence';
+INDEPENDENCE.finale = true;   // shown in the middle of the screen, over a darkened map
 
 const ERA_VOICES = {
   perlis: {
@@ -611,8 +612,8 @@ STATES.forEach(state => {
 // Dates on the slider that a recording also fits
 function voiceMoment(moment, clip) {
   if (!moment || !clip) return;
-  const { voice, subtitles } = clip;
-  Object.assign(moment, { voice, subtitles, narration: subtitles.map(s => s[1]) });
+  const { voice, subtitles, finale } = clip;
+  Object.assign(moment, { voice, subtitles, finale, narration: subtitles.map(s => s[1]) });
 }
 const momentIn = y => KEY_MOMENTS.find(m => m.year === y);
 voiceMoment(START_MOMENT, ERA_VOICES.melaka[1500]);
