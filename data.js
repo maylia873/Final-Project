@@ -59,6 +59,21 @@ const MERDEKA = 'Merdeka (31 Aug 1957): part of the independent Federation of Ma
 const THAI = 'Japan hands the state to Thailand (treaty 20 Aug 1943; Thai rule from 18 Oct 1943)';
 const TREATY_1909 = 'Anglo-Siamese (Bangkok) Treaty, 10 Mar 1909, passes the state to Britain';
 
+// The Portuguese capture of Melaka, told for the 1511 date and for Melaka while
+// it is Portuguese (purple) on the map
+const MELAKA_1511 = {
+  voice: 'Assets/voice/melaka-1511.mp3',
+  subtitles: [
+    [0.00, "In the early 1500s, Melaka was one of the world’s great ports,"],
+    [4.89, "where traders from China, India, Arabia and Java met to exchange silk, porcelain and spices."],
+    [12.40, "Its wealth drew the Portuguese."],
+    [15.25, "In 1511, Afonso de Albuquerque arrived with a powerful fleet."],
+    [20.40, "Sultan Mahmud Shah’s forces fought fiercely, but in August the city fell."],
+    [26.40, "The Portuguese built a great stone fortress, A Famosa, and ruled for 130 years."],
+    [33.60, "Today, their legacy lives on in the Porta de Santiago gateway and in Melaka’s Kristang community."]
+  ]
+};
+
 const STATES = [
   {
     id: 'perlis', name: 'Perlis', label: [6.90, 100.27], small: true,
@@ -78,10 +93,10 @@ const STATES = [
     voice: 'Assets/voice/perlis.mp3',
     subtitles: [
       [0.00, "Perlis was originally the northern territory of the Kingdom of Kedah,"],
-      [4.39, "but its distinct political identity emerged directly from the aftermath of the 1821 Siamese invasion."],
-      [12.11, "Following the submission of the Kedah royal family in 1842,"],
-      [16.17, "Siam dismantled the unified state of Kedah by splitting Perlis into a separate, loyal vassal principality in 1843,"],
-      [25.15, "appointing Syed Hussain Jamalullail as the first Raja of Perlis."]
+      [4.37, "but its distinct political identity emerged directly from the aftermath of the 1821 Siamese invasion."],
+      [11.92, "Following the submission of the Kedah royal family in 1842,"],
+      [15.99, "Siam dismantled the unified state of Kedah by splitting Perlis into a separate, loyal vassal principality in 1843,"],
+      [24.46, "appointing Syed Hussain Jamalullail as the first Raja of Perlis."]
     ]
   },
   {
@@ -105,11 +120,11 @@ const STATES = [
     voice: 'Assets/voice/kedah.mp3',
     subtitles: [
       [0.00, "As one of the oldest sultanates on the Malay Peninsula, Kedah faced constant pressure from Siam and Burma,"],
-      [6.99, "leading Sultan Abdullah Mukarram Shah to lease Penang Island to Francis Light of the British East India Company in 1786"],
-      [15.31, "in exchange for military protection that never truly materialized."],
-      [19.83, "This failure left Kedah vulnerable to a brutal Siamese invasion in 1821,"],
-      [25.47, "which forced the Sultan into exile and placed the state under direct Siamese control"],
-      [30.60, "until local resistance and diplomacy restored the sultanate in 1842 under strict vassalage."]
+      [7.01, "leading Sultan Abdullah Mukarram Shah to lease Penang Island to Francis Light of the British East India Company in 1786"],
+      [15.47, "in exchange for military protection that never truly materialized."],
+      [20.40, "This failure left Kedah vulnerable to a brutal Siamese invasion in 1821,"],
+      [26.00, "which forced the Sultan into exile and placed the state under direct Siamese control"],
+      [31.32, "until local resistance and diplomacy restored the sultanate in 1842 under strict vassalage."]
     ]
   },
   {
@@ -130,12 +145,12 @@ const STATES = [
     voice: 'Assets/voice/penang.mp3',
     subtitles: [
       [0.00, "Penang’s history diverged entirely from the others"],
-      [3.30, "in 1786 when the British East India Company established it as a trading post,"],
-      [9.03, "bypassing Siamese oversight because the Sultan of Kedah claimed independent ownership of the island."],
-      [15.59, "It was combined with Seberang Perai (Province Wellesley) in 1800,"],
-      [20.35, "eventually becoming the capital of the British Straits Settlements in 1826"],
-      [25.23, "and serving as the primary colonial staging ground to economically"],
-      [29.15, "and politically penetrate the surrounding Siamese-influenced Malay states."]
+      [3.27, "in 1786 when the British East India Company established it as a trading post,"],
+      [9.13, "bypassing Siamese oversight because the Sultan of Kedah claimed independent ownership of the island."],
+      [15.68, "It was combined with Seberang Perai (Province Wellesley) in 1800,"],
+      [20.47, "eventually becoming the capital of the British Straits Settlements in 1826"],
+      [25.35, "and serving as the primary colonial staging ground to economically"],
+      [29.25, "and politically penetrate the surrounding Siamese-influenced Malay states."]
     ]
   },
   {
@@ -169,10 +184,10 @@ const STATES = [
     voice: 'Assets/voice/kelantan.mp3',
     subtitles: [
       [0.00, "Kelantan operated as a loose collection of petty chiefdoms"],
-      [3.91, "until it was unified under Long Yunus in the late 18th century, who established the current royal lineage."],
-      [11.21, "To protect itself from regional rivals like Terengganu, Kelantan forged closer ties with Siam,"],
-      [17.73, "formalizing its tributary status in the early 19th century, though it maintained a high degree of internal autonomy"],
-      [24.63, "until British advisors were imposed in the early 1900s."]
+      [3.94, "until it was unified under Long Yunus in the late 18th century, who established the current royal lineage."],
+      [10.73, "To protect itself from regional rivals like Terengganu, Kelantan forged closer ties with Siam,"],
+      [17.13, "formalizing its tributary status in the early 19th century, though it maintained a high degree of internal autonomy"],
+      [24.13, "until British advisors were imposed in the early 1900s."]
     ]
   },
   {
@@ -192,12 +207,12 @@ const STATES = [
     voice: 'Assets/voice/terengganu.mp3',
     subtitles: [
       [0.00, "Terengganu emerged as an independent sultanate in the early 18th century"],
-      [4.81, "with strong cultural and religious ties to the Islamic world,"],
-      [8.81, "sending its first bunga mas to Siam in 1781 under Sultan Mansur Syah I."],
-      [16.15, "Unlike its western neighbors,"],
-      [17.93, "Terengganu fiercely maintained that these golden trees were a token of friendship and alliance"],
-      [24.07, "rather than an acknowledgment of Siamese suzerainty,"],
-      [27.15, "resisting direct Siamese administrative meddling for over a century."]
+      [4.91, "with strong cultural and religious ties to the Islamic world,"],
+      [8.89, "sending its first bunga mas to Siam in 1781 under Sultan Mansur Syah I."],
+      [16.22, "Unlike its western neighbors,"],
+      [17.95, "Terengganu fiercely maintained that these golden trees were a token of friendship and alliance"],
+      [24.17, "rather than an acknowledgment of Siamese suzerainty,"],
+      [27.00, "resisting direct Siamese administrative meddling for over a century."]
     ]
   },
   {
@@ -256,7 +271,9 @@ const STATES = [
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "Melaka's port controlled the spice trade until the Portuguese seized it in 1511. The Dutch, with help from Johor, took it in 1641. Britain held it during the Napoleonic Wars and received it for good in 1824 in exchange for Bencoolen in Sumatra. Inland, the Naning chief Dol Said fought the British in 1831–32."
+    story: "Melaka's port controlled the spice trade until the Portuguese seized it in 1511. The Dutch, with help from Johor, took it in 1641. Britain held it during the Napoleonic Wars and received it for good in 1824 in exchange for Bencoolen in Sumatra. Inland, the Naning chief Dol Said fought the British in 1831–32.",
+    // A different narration for one period, by the year the period starts
+    eras: { 1511: MELAKA_1511 }
   },
   {
     id: 'johor', name: 'Johor', label: [1.95, 103.40],
@@ -372,11 +389,8 @@ const VOYAGES = [
 const KEY_MOMENTS = [
   {
     year: 1511, text: 'Portuguese capture Melaka',
-    narration: [
-      'In 1511, a Portuguese fleet under Afonso de Albuquerque sailed into the Strait of Melaka.',
-      'After weeks of fighting the city fell, and Sultan Mahmud Shah fled south.',
-      'Portugal now held the richest port of the spice trade, and built the fortress of A Famosa to keep it.'
-    ]
+    ...MELAKA_1511,
+    narration: MELAKA_1511.subtitles.map(s => s[1])
   },
   {
     year: 1641, text: 'Dutch take Melaka',
