@@ -392,7 +392,7 @@ function narrationFor(key) {
   // Some states have a narration of their own for the period on screen
   const { from } = periodAt(s, year);
   const era = s.eras && s.eras[from];
-  if (era) return { title: `${s.name} · ${from}`, lines: era.subtitles.map(l => l[1]), item: era };
+  if (era) return { title: era.title || `${s.name} · ${from}`, lines: era.subtitles.map(l => l[1]), item: era };
   return { title: s.name, lines: s.narration || splitSentences(s.story), item: s };
 }
 

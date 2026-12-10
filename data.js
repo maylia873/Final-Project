@@ -74,6 +74,22 @@ const MELAKA_1511 = {
   ]
 };
 
+// The Dutch capture of Melaka, told for the 1641 date and for Melaka in its
+// first Dutch period on the map
+const MELAKA_1641 = {
+  voice: 'Assets/voice/melaka-1641.mp3',
+  subtitles: [
+    [0.00, "But Portugal’s hold on Melaka would not last."],
+    [3.35, "A new power had risen in the East: the Dutch East India Company,"],
+    [8.20, "determined to control the region’s rich trade."],
+    [11.85, "Joining forces with the Sultanate of Johor, the Dutch laid siege to the city in 1640."],
+    [18.25, "After months of hunger, disease and bombardment, Melaka surrendered in January 1641."],
+    [25.90, "The Dutch would hold the city for more than 150 years."],
+    [30.70, "Their mark can still be seen today in the Stadthuys and Christ Church,"],
+    [34.55, "the famous red buildings at the heart of Melaka."]
+  ]
+};
+
 const STATES = [
   {
     id: 'perlis', name: 'Perlis', label: [6.90, 100.27], small: true,
@@ -273,7 +289,7 @@ const STATES = [
     ],
     story: "Melaka's port controlled the spice trade until the Portuguese seized it in 1511. The Dutch, with help from Johor, took it in 1641. Britain held it during the Napoleonic Wars and received it for good in 1824 in exchange for Bencoolen in Sumatra. Inland, the Naning chief Dol Said fought the British in 1831–32.",
     // A different narration for one period, by the year the period starts
-    eras: { 1511: MELAKA_1511 }
+    eras: { 1511: MELAKA_1511, 1641: MELAKA_1641 }
   },
   {
     id: 'johor', name: 'Johor', label: [1.95, 103.40],
@@ -394,11 +410,8 @@ const KEY_MOMENTS = [
   },
   {
     year: 1641, text: 'Dutch take Melaka',
-    narration: [
-      'In January 1641, after a siege of more than five months, the Dutch East India Company took Melaka from the Portuguese.',
-      'Johor fought beside them as an ally.',
-      'The Dutch held the port for most of the next two centuries, but kept their main trade in Batavia, on Java, and Melaka slowly faded.'
-    ]
+    ...MELAKA_1641,
+    narration: MELAKA_1641.subtitles.map(s => s[1])
   },
   {
     year: 1786, text: 'British take Penang',
