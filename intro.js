@@ -91,7 +91,7 @@
   // Scroll so the map card sits at the top of the screen
   function scrollToMap() {
     const card = document.querySelector('.map-card');
-    window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - 16);
+    window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY);
   }
 
   function closeAll() {

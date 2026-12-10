@@ -488,10 +488,9 @@ function selectState(id) {
   if (selectedId) narrate(`state-${selectedId}`);
   else if ((Narrator.current() || '').startsWith('state-')) Narrator.stop();
 
+  // The map stays in view while the story is told; the written story is in
+  // the panel below, for anyone who scrolls down to read more
   renderPanel(latestMoment(year));
-
-  // The story is under the map now, so scroll just enough to bring it into view
-  if (selectedId) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 document.addEventListener('keydown', e => {

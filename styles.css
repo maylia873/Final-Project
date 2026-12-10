@@ -106,6 +106,7 @@ body {
     height: 100svh;
     display: flex;
     flex-direction: column;
+    padding-right: 72px;   /* keeps the volume control (bottom-right) off the map */
   }
   .map-card #map {
     flex: 1 1 0;
@@ -141,7 +142,7 @@ body {
   display: grid;
   grid-template-columns: repeat(2, auto);
   gap: 4px 20px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-soft);
 }
 

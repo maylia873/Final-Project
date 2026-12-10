@@ -176,7 +176,7 @@ const STATES = [
     ]
   },
   {
-    id: 'terengganu', name: 'Terengganu', label: [4.92, 102.93], labelSize: 8,
+    id: 'terengganu', name: 'Terengganu', label: [4.92, 102.93], labelSize: 10,
     tag: { at: [5.65, 103.50], align: 'start', to: [5.45, 103.00] },
     shape: [[N.KTr, [5.60, 102.80], [5.33, 103.14], [5.05, 103.35], [4.76, 103.42], N.TPc, N.TP1, N.TP2, N.KTP, N.KT2]],
     periods: [
