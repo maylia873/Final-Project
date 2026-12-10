@@ -234,7 +234,10 @@ function buildTicks() {
     btn.style.left = (yearToPos(m.year) / SLIDER_MAX * 100) + '%';
     btn.title = `${m.year}: ${m.text}`;
     btn.setAttribute('aria-label', `Jump to ${m.year}: ${m.text}`);
-    btn.addEventListener('click', () => { stopPlay(); cancelVoyage(); setYear(m.year); });
+    btn.addEventListener('click', () => {
+      stopPlay(); cancelVoyage(); setYear(m.year);
+      narrate(`moment-${m.year}`);
+    });
     ticksEl.appendChild(btn);
   });
 }
@@ -368,10 +371,56 @@ function renderOverview(moment) {
         <div class="event-card">
           <span class="event-year">${moment.year}</span>
           <p>${moment.text}</p>
+          ${listenButton(`moment-${moment.year}`)}
         </div>
-        <p class="hint">Tap a state on the map to read its story.</p>
+        ${photo(moment.image)}
+        <p class="hint">Tap a date under the slider or a state on the map to hear its story.</p>
       </div>
     </div>`;
+}
+
+// ---------- Narration (voice + subtitles, see narration.js) ----------
+// Each date and state has a key: "moment-1511", "state-perak"
+function narrationFor(key) {
+  const [kind, id] = key.split('-');
+  if (kind === 'moment') {
+    const m = [START_MOMENT, ...KEY_MOMENTS].find(x => String(x.year) === id);
+    return m && { title: `${m.year} · ${m.text}`, lines: m.narration, item: m };
+  }
+  const s = STATES.find(x => x.id === id);
+  return s && { title: s.name, lines: s.narration || splitSentences(s.story), item: s };
+}
+
+function narrate(key) {
+  const n = narrationFor(key);
+  if (n && n.lines) Narrator.play(key, n.title, n.lines, n.item);
+}
+
+// The "Listen" button in the panel; it turns into "Stop" while that story plays
+function listenButton(key) {
+  const n = narrationFor(key);
+  if (!n || !n.lines) return '';
+  const on = Narrator.current() === key;
+  return `<button type="button" class="listen" data-action="listen" data-key="${key}" aria-pressed="${on}">
+      <span class="listen-icon" aria-hidden="true">${on ? '■' : '▶'}</span>${on ? 'Stop' : 'Listen'}</button>`;
+}
+
+Narrator.onChange(key => {
+  panel.querySelectorAll('[data-action="listen"]').forEach(btn => {
+    const on = btn.dataset.key === key;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.innerHTML = `<span class="listen-icon" aria-hidden="true">${on ? '■' : '▶'}</span>${on ? 'Stop' : 'Listen'}`;
+  });
+});
+
+// A picture with its caption and credit, if one has been added in data.js
+function photo(image) {
+  if (!image || !image.src) return '';
+  const credit = image.credit ? ` <span class="photo-credit">${image.credit}</span>` : '';
+  return `<figure class="panel-photo">
+      <img src="${image.src}" alt="${image.alt || image.caption || ''}" loading="lazy">
+      ${image.caption || credit ? `<figcaption>${image.caption || ''}${credit}</figcaption>` : ''}
+    </figure>`;
 }
 
 // One state's story and timeline
@@ -400,6 +449,8 @@ function renderStatePanel(state) {
           <span>In ${year}: <strong>${ruler.label}</strong></span></p>
         <p class="period-note">${now.note}</p>
         <p class="story">${state.story}</p>
+        ${listenButton(`state-${state.id}`)}
+        ${photo(state.image)}
       </div>
       <div>
         <h3>Timeline</h3>
@@ -412,6 +463,13 @@ function renderStatePanel(state) {
 panel.addEventListener('click', e => {
   const back = e.target.closest('[data-action="back"]');
   if (back) { selectState(null); return; }
+  const listen = e.target.closest('[data-action="listen"]');
+  if (listen) {
+    const key = listen.dataset.key;
+    if (Narrator.current() === key) Narrator.stop();
+    else narrate(key);
+    return;
+  }
   const row = e.target.closest('button[data-year]');
   if (row) { stopPlay(); cancelVoyage(); setYear(Number(row.dataset.year)); }
 });
@@ -426,6 +484,10 @@ function selectState(id) {
     group.classList.add('selected');
     group.parentNode.appendChild(group); // bring to front so the outline shows fully
   }
+  // Tell the state's story aloud; closing the state stops it
+  if (selectedId) narrate(`state-${selectedId}`);
+  else if ((Narrator.current() || '').startsWith('state-')) Narrator.stop();
+
   renderPanel(latestMoment(year));
 
   // The story is under the map now, so scroll just enough to bring it into view
@@ -433,8 +495,16 @@ function selectState(id) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && selectedId) selectState(null);
+  if (e.key !== 'Escape') return;
+  if (Narrator.current()) Narrator.stop();
+  else if (selectedId) selectState(null);
 });
+
+// Dragging the slider or pressing play moves away from the date being told,
+// so stop that date's narration (a state's story keeps going)
+function stopMomentNarration() {
+  if ((Narrator.current() || '').startsWith('moment-')) Narrator.stop();
+}
 
 // ---------- Tooltip ----------
 function showTooltip(state, event) {
@@ -472,13 +542,17 @@ function setYear(y) {
   render();
 }
 
-slider.addEventListener('input', () => { stopPlay(); cancelVoyage(); setYear(posToYear(Number(slider.value))); });
+slider.addEventListener('input', () => {
+  stopPlay(); cancelVoyage(); stopMomentNarration();
+  setYear(posToYear(Number(slider.value)));
+});
 
 // Play moves along the slider at a steady speed, so each era gets equal time
 let playPos = 0;
 
 function startPlay() {
   cancelVoyage();
+  stopMomentNarration();
   if (year >= MAX_YEAR) setYear(MIN_YEAR);
   playPos = yearToPos(year);
   playBtn.textContent = '❚❚';

@@ -4,8 +4,8 @@
    - Ocean: two layers of filtered noise that swell like waves
    - Bell: a ship's bell, rung when the ship reaches Melaka
    The waves and bell are made in the browser with the Web Audio API.
-   Browsers only allow sound after a click, tap or key press, so
-   Sound.start() is called after the first one.
+   Sound.start() is called as soon as the first screen shows. If the browser
+   blocks sound until a click, tap or key press, it is called again then.
    The volume slider and mute button (bottom-right) control everything.
    ========================================================= */
 
@@ -15,6 +15,7 @@ const Sound = (function () {
   let master = null;    // overall volume + mute for waves and bell
   let oceanBus = null;  // ocean volume
   let fxBus = null;     // bell volume
+  let oceanDuck = null; // lowers the waves while the narrator speaks
   let muted = false;
   let volume = 0.8;     // the volume slider, 0 to 1
 
@@ -36,10 +37,28 @@ const Sound = (function () {
   let musicLevel = 0;                 // where the fade is (before the volume slider)
   let musicTarget = MUSIC_LEVEL;
   let musicFade = null;
+  let duckLevel = 1;                  // 1 normally, lower while the narrator speaks
+  let duckFade = null;
+  const DUCKED = 0.3;
 
-  // The music's real volume = fade level × volume slider
+  // The music's real volume = fade level × ducking × volume slider
   function applyMusicVolume() {
-    music.volume = Math.min(1, Math.max(0, musicLevel * volume));
+    music.volume = Math.min(1, Math.max(0, musicLevel * duckLevel * volume));
+  }
+
+  // Lower the music and waves while the narrator speaks, and bring them back after
+  function duck(on) {
+    const target = on ? DUCKED : 1;
+    clearInterval(duckFade);
+    const start = duckLevel;
+    let i = 0;
+    duckFade = setInterval(() => {
+      i++;
+      duckLevel = start + (target - start) * (i / 10);
+      applyMusicVolume();
+      if (i >= 10) clearInterval(duckFade);
+    }, 40);
+    if (ctx) oceanDuck.gain.setTargetAtTime(target, ctx.currentTime, 0.15);
   }
 
   // Fade the music to a level over a number of seconds
@@ -132,9 +151,13 @@ const Sound = (function () {
       master.gain.value = muted ? 0 : volume;
       master.connect(ctx.destination);
 
+      oceanDuck = ctx.createGain();
+      oceanDuck.gain.value = duckLevel;
+      oceanDuck.connect(master);
+
       oceanBus = ctx.createGain();
       oceanBus.gain.value = 0;
-      oceanBus.connect(master);
+      oceanBus.connect(oceanDuck);
 
       fxBus = ctx.createGain();
       fxBus.gain.value = 0.4;
@@ -194,6 +217,7 @@ const Sound = (function () {
     applyMusicVolume();
 
     const silent = muted || volume === 0;
+    listeners.forEach(fn => fn(silent ? 0 : volume));
     slider.value = Math.round(volume * 100);
     slider.style.setProperty('--vp', (muted ? 0 : volume * 100) + '%');
     slider.setAttribute('aria-valuetext', silent ? 'Muted' : Math.round(volume * 100) + '%');
@@ -225,5 +249,11 @@ const Sound = (function () {
     save();
   });
 
-  return { start, setOcean, setMusic, bell };
+  // For the narrator: the current volume (0 when muted), and a way to hear
+  // when the volume slider or mute button changes it
+  const listeners = [];
+  function level() { return muted ? 0 : volume; }
+  function onChange(fn) { listeners.push(fn); }
+
+  return { start, setOcean, setMusic, bell, duck, level, onChange };
 })();

@@ -74,7 +74,15 @@ const STATES = [
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Perlis was once the northern edge of Kedah. After Siam invaded in 1821, Bangkok carved it out as a separate principality, which had its own Raja by 1843. Siam handed it to Britain in 1909, and in 1943 Japan gave it to Thailand for the rest of the war.'
+    story: 'Perlis was originally the northern territory of the Kingdom of Kedah, but its distinct political identity emerged directly from the aftermath of the 1821 Siamese invasion. Following the submission of the Kedah royal family in 1842, Siam dismantled the unified state of Kedah by splitting Perlis into a separate, loyal vassal principality in 1843, appointing Syed Hussain Jamalullail as the first Raja of Perlis.',
+    voice: 'Assets/voice/perlis.mp3',
+    subtitles: [
+      [0.00, "Perlis was originally the northern territory of the Kingdom of Kedah,"],
+      [4.39, "but its distinct political identity emerged directly from the aftermath of the 1821 Siamese invasion."],
+      [12.11, "Following the submission of the Kedah royal family in 1842,"],
+      [16.17, "Siam dismantled the unified state of Kedah by splitting Perlis into a separate, loyal vassal principality in 1843,"],
+      [25.15, "appointing Syed Hussain Jamalullail as the first Raja of Perlis."]
+    ]
   },
   {
     id: 'kedah', name: 'Kedah', label: [6.12, 100.66],
@@ -93,7 +101,16 @@ const STATES = [
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "Kedah's sultans long sent the bunga mas, trees of gold and silver, to Siam to keep their independence. In 1821 a Siamese army occupied the state, and the sultan spent two decades in exile while his followers fought to bring him back (1830–42). Siam signed Kedah over to Britain in 1909."
+    story: 'As one of the oldest sultanates on the Malay Peninsula, Kedah faced constant pressure from Siam and Burma, leading Sultan Abdullah Mukarram Shah to lease Penang Island to Francis Light of the British East India Company in 1786 in exchange for military protection that never truly materialized. This failure left Kedah vulnerable to a brutal Siamese invasion in 1821, which forced the Sultan into exile and placed the state under direct Siamese control until local resistance and diplomacy restored the sultanate in 1842 under strict vassalage.',
+    voice: 'Assets/voice/kedah.mp3',
+    subtitles: [
+      [0.00, "As one of the oldest sultanates on the Malay Peninsula, Kedah faced constant pressure from Siam and Burma,"],
+      [6.99, "leading Sultan Abdullah Mukarram Shah to lease Penang Island to Francis Light of the British East India Company in 1786"],
+      [15.31, "in exchange for military protection that never truly materialized."],
+      [19.83, "This failure left Kedah vulnerable to a brutal Siamese invasion in 1821,"],
+      [25.47, "which forced the Sultan into exile and placed the state under direct Siamese control"],
+      [30.60, "until local resistance and diplomacy restored the sultanate in 1842 under strict vassalage."]
+    ]
   },
   {
     id: 'penang', name: 'Penang', label: [5.20, 100.08], labelAnchor: 'end', small: true,
@@ -109,7 +126,17 @@ const STATES = [
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "On 11 August 1786 Francis Light raised the British flag over Penang, giving the East India Company its first foothold in the Malay world. Kedah's sultan expected British protection against Siam in return, which never came. Province Wellesley on the mainland followed in 1800, and in 1826 Penang became the first capital of the Straits Settlements."
+    story: 'Penang’s history diverged entirely from the others in 1786 when the British East India Company established it as a trading post, bypassing Siamese oversight because the Sultan of Kedah claimed independent ownership of the island. It was combined with Seberang Perai (Province Wellesley) in 1800, eventually becoming the capital of the British Straits Settlements in 1826 and serving as the primary colonial staging ground to economically and politically penetrate the surrounding Siamese-influenced Malay states.',
+    voice: 'Assets/voice/penang.mp3',
+    subtitles: [
+      [0.00, "Penang’s history diverged entirely from the others"],
+      [3.30, "in 1786 when the British East India Company established it as a trading post,"],
+      [9.03, "bypassing Siamese oversight because the Sultan of Kedah claimed independent ownership of the island."],
+      [15.59, "It was combined with Seberang Perai (Province Wellesley) in 1800,"],
+      [20.35, "eventually becoming the capital of the British Straits Settlements in 1826"],
+      [25.23, "and serving as the primary colonial staging ground to economically"],
+      [29.15, "and politically penetrate the surrounding Siamese-influenced Malay states."]
+    ]
   },
   {
     id: 'perak', name: 'Perak', label: [4.75, 101.00],
@@ -138,7 +165,15 @@ const STATES = [
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: "Kelantan sent tribute to Siam but ran its own affairs until a 1902 Anglo-Siamese deal placed a Siamese-appointed adviser at its court. It passed to Britain in 1909. In April 1915 Tok Janggut led about 2,000 farmers against new taxes and was killed on 24 May. Japan's invasion began on its beaches in 1941."
+    story: 'Kelantan operated as a loose collection of petty chiefdoms until it was unified under Long Yunus in the late 18th century, who established the current royal lineage. To protect itself from regional rivals like Terengganu, Kelantan forged closer ties with Siam, formalizing its tributary status in the early 19th century, though it maintained a high degree of internal autonomy until British advisors were imposed in the early 1900s.',
+    voice: 'Assets/voice/kelantan.mp3',
+    subtitles: [
+      [0.00, "Kelantan operated as a loose collection of petty chiefdoms"],
+      [3.91, "until it was unified under Long Yunus in the late 18th century, who established the current royal lineage."],
+      [11.21, "To protect itself from regional rivals like Terengganu, Kelantan forged closer ties with Siam,"],
+      [17.73, "formalizing its tributary status in the early 19th century, though it maintained a high degree of internal autonomy"],
+      [24.63, "until British advisors were imposed in the early 1900s."]
+    ]
   },
   {
     id: 'terengganu', name: 'Terengganu', label: [4.92, 102.93], labelSize: 8,
@@ -153,7 +188,17 @@ const STATES = [
       [1945, 'british', POSTWAR],
       [1957, 'independent', MERDEKA]
     ],
-    story: 'Terengganu held colonial control at arm’s length longer than any other peninsular state. It called its gold-flower gifts to Siam symbolic, and although Siam handed it to Britain in 1909, it accepted a British Adviser only in 1919. New land laws then fuelled rural protests led by the religious teacher Haji Abdul Rahman Limbong, peaking in 1928.'
+    story: 'Terengganu emerged as an independent sultanate in the early 18th century with strong cultural and religious ties to the Islamic world, sending its first bunga mas to Siam in 1781 under Sultan Mansur Syah I. Unlike its western neighbors, Terengganu fiercely maintained that these golden trees were a token of friendship and alliance rather than an acknowledgment of Siamese suzerainty, resisting direct Siamese administrative meddling for over a century.',
+    voice: 'Assets/voice/terengganu.mp3',
+    subtitles: [
+      [0.00, "Terengganu emerged as an independent sultanate in the early 18th century"],
+      [4.81, "with strong cultural and religious ties to the Islamic world,"],
+      [8.81, "sending its first bunga mas to Siam in 1781 under Sultan Mansur Syah I."],
+      [16.15, "Unlike its western neighbors,"],
+      [17.93, "Terengganu fiercely maintained that these golden trees were a token of friendship and alliance"],
+      [24.07, "rather than an acknowledgment of Siamese suzerainty,"],
+      [27.15, "resisting direct Siamese administrative meddling for over a century."]
+    ]
   },
   {
     id: 'pahang', name: 'Pahang', label: [3.75, 102.65],
@@ -311,18 +356,107 @@ const VOYAGES = [
   { year: 1945, ruler: 'british',    to: 'penang',    route: [[5.75, 98.9], [5.5, 99.6], [5.42, 100.06]] }
 ];
 
+/* KEY_MOMENTS: the dates under the slider.
+   narration: what the voice says when the date is clicked, one subtitle per line.
+   States are narrated from their story (or a narration list, if you add one).
+
+   Optional, for later (add to a moment here or to a state above):
+     voice: 'Assets/voice/1511.mp3'   a recorded voice to play instead of the
+                                      browser's voice. Subtitles are spread over
+                                      the recording by length, or give
+     subtitles: [[0, 'First line'], [6.5, 'Second line']]
+                                      each subtitle with the second it starts
+                                      (see Kedah, Perlis, Kelantan, Terengganu, Penang).
+     image: { src: 'Assets/history/1511.jpg', caption: '…', credit: '…' }
+                                      a picture shown in the panel underneath. */
 const KEY_MOMENTS = [
-  { year: 1511, text: 'Portuguese capture Melaka' },
-  { year: 1641, text: 'Dutch take Melaka' },
-  { year: 1786, text: 'British take Penang' },
-  { year: 1841, text: 'Brooke family begins rule of Sarawak' },
-  { year: 1874, text: 'Pangkor Treaty brings Perak under British control' },
-  { year: 1881, text: 'British company takes over North Borneo (Sabah)' },
-  { year: 1909, text: 'Siam hands northern states to Britain' },
-  { year: 1941, text: 'Japanese occupation begins' },
-  { year: 1957, text: 'Merdeka: Malaya becomes independent' },
-  { year: 1963, text: 'Malaysia is formed with Sabah and Sarawak' }
+  {
+    year: 1511, text: 'Portuguese capture Melaka',
+    narration: [
+      'In 1511, a Portuguese fleet under Afonso de Albuquerque sailed into the Strait of Melaka.',
+      'After weeks of fighting the city fell, and Sultan Mahmud Shah fled south.',
+      'Portugal now held the richest port of the spice trade, and built the fortress of A Famosa to keep it.'
+    ]
+  },
+  {
+    year: 1641, text: 'Dutch take Melaka',
+    narration: [
+      'In January 1641, after a siege of more than five months, the Dutch East India Company took Melaka from the Portuguese.',
+      'Johor fought beside them as an ally.',
+      'The Dutch held the port for most of the next two centuries, but kept their main trade in Batavia, on Java, and Melaka slowly faded.'
+    ]
+  },
+  {
+    year: 1786, text: 'British take Penang',
+    narration: [
+      'On 11 August 1786, Francis Light raised the British flag over Penang.',
+      'The Sultan of Kedah allowed it, hoping Britain would protect him from Siam.',
+      'That protection never came, but Penang became Britain’s first foothold in the Malay world.'
+    ]
+  },
+  {
+    year: 1841, text: 'Brooke family begins rule of Sarawak',
+    narration: [
+      'In 1841, Brunei made the English adventurer James Brooke Rajah of Sarawak, as a reward for helping to end a revolt.',
+      'His family would rule as the White Rajahs for a hundred years.',
+      'They pushed Sarawak’s borders outward, and met resistance from leaders such as Rentap.'
+    ]
+  },
+  {
+    year: 1874, text: 'Pangkor Treaty brings Perak under British control',
+    narration: [
+      'In January 1874, British officials and Malay chiefs signed the Pangkor Treaty aboard a ship off the island of Pangkor.',
+      'Perak’s sultan now had to accept a British Resident, and follow his advice on everything except Malay religion and custom.',
+      'It became the model for British control across the peninsula.'
+    ]
+  },
+  {
+    year: 1881, text: 'British company takes over North Borneo (Sabah)',
+    narration: [
+      'In 1881, the British North Borneo Company received a royal charter to govern the land that is now Sabah.',
+      'A trading company now ran the territory, collecting taxes and opening plantations.',
+      'Resistance followed, led by Mat Salleh until his death in 1900.'
+    ]
+  },
+  {
+    year: 1909, text: 'Siam hands northern states to Britain',
+    narration: [
+      'In 1909, Britain and Siam signed a treaty in Bangkok.',
+      'Without asking the Malay rulers, Siam handed Kedah, Perlis, Kelantan and Terengganu to Britain.',
+      'The border drawn that year still divides Malaysia and Thailand today.'
+    ]
+  },
+  {
+    year: 1941, text: 'Japanese occupation begins',
+    narration: [
+      'Just after midnight on 8 December 1941, Japanese troops landed on the beaches of Kota Bharu, in Kelantan.',
+      'In ten weeks they swept down the peninsula, and Singapore surrendered on 15 February 1942.',
+      'Three and a half years of occupation followed, with hunger, forced labour and fear.'
+    ]
+  },
+  {
+    year: 1957, text: 'Merdeka: Malaya becomes independent',
+    narration: [
+      'On 31 August 1957, at Merdeka Stadium in Kuala Lumpur, Tunku Abdul Rahman raised his hand and called out “Merdeka!” seven times.',
+      'After centuries of foreign rule, the Federation of Malaya was independent.',
+      'Singapore, Sabah and Sarawak were still British colonies.'
+    ]
+  },
+  {
+    year: 1963, text: 'Malaysia is formed with Sabah and Sarawak',
+    narration: [
+      'On 16 September 1963, Malaya joined with Singapore, Sabah and Sarawak to form Malaysia.',
+      'Brunei chose to stay out.',
+      'Two years later Singapore left to become a nation of its own, and Malaysia took the shape it has today.'
+    ]
+  }
 ];
 
 // Shown before the first key moment
-const START_MOMENT = { year: 1500, text: 'The Melaka Sultanate controls trade through the Strait of Melaka' };
+const START_MOMENT = {
+  year: 1500, text: 'The Melaka Sultanate controls trade through the Strait of Melaka',
+  narration: [
+    'Around 1500, Melaka was one of the busiest ports in the world.',
+    'Its sultans controlled the narrow strait between Sumatra and the Malay Peninsula, where ships from China, India and Arabia met to trade.'
+  ]
+};

@@ -65,8 +65,10 @@
   });
 
   // ---------- Sound ----------
-  // Browsers only allow sound after a click, tap or key press (scrolling with the
-  // mouse wheel doesn't count), so start the sound on the first one.
+  // The sound tries to start as soon as the first screen shows (see the observer
+  // below). Most browsers block sound until the visitor clicks, taps or presses a
+  // key (scrolling with the mouse wheel doesn't count), so if it was blocked it
+  // starts on the first one of those instead.
   ['pointerdown', 'keydown', 'touchend'].forEach(type => {
     document.addEventListener(type, () => Sound.start(), { once: true });
   });
@@ -78,7 +80,7 @@
       if (!entry.isIntersecting || started) return;
       const id = entry.target.id;
       entry.target.classList.add('in-view');
-      if (id !== 'sound-screen') Sound.start();
+      Sound.start();
       Sound.setOcean(OCEAN_LEVEL[id], id === 'intro' ? 2.5 : 3);
       if (id === 'intro') document.getElementById('set-sail').focus({ preventScroll: true });
     });

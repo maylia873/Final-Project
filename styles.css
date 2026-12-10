@@ -85,16 +85,34 @@ body {
 
 /* ---------- Layout ---------- */
 .layout {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 48px 16px 72px;
+  padding: 0 0 72px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 40px;
 }
 
 /* ---------- Map ---------- */
-.map-card { position: relative; }
+/* The map uses the whole width of the screen. On screens wide enough for it,
+   the map card is exactly one screen tall: the map grows to fill it and the
+   story panel starts below, so you scroll down to read more. */
+.map-card {
+  position: relative;
+  padding: 20px 24px 8px;
+}
+
+@media (min-width: 760px) {
+  .map-card {
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  .map-card #map {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+  }
+}
 
 .map-top {
   display: flex;
@@ -171,7 +189,7 @@ body {
 .state.selected path { stroke: var(--accent); stroke-width: 2; }
 
 .labels text {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 500;
   text-anchor: middle;
   dominant-baseline: middle;
@@ -210,7 +228,7 @@ body {
 
 .tag-text {
   font-family: var(--condensed);
-  font-size: 8.5px;
+  font-size: 10.5px;
   font-size-adjust: 0.56;
   letter-spacing: 0.02em;
   fill: var(--text);
@@ -237,13 +255,13 @@ body {
 .arrival-flag { stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.4; }
 
 .neutral path { fill: #202020; stroke: var(--bg); stroke-width: 1; }
-.neutral text { fill: #5E5E5E; font-size: 9px; text-anchor: middle; }
+.neutral text { fill: #5E5E5E; font-size: 11px; text-anchor: middle; }
 
 .sea-label {
   fill: #3E3E3E;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 14px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   text-anchor: middle;
 }
@@ -384,6 +402,9 @@ body {
 
 /* ---------- Info panel ---------- */
 .panel {
+  width: calc(100% - 32px);
+  max-width: 1200px;
+  margin: 0 auto;
   padding-top: 32px;
   border-top: 1px solid var(--line);
   scroll-margin-bottom: 16px;
@@ -515,6 +536,113 @@ body {
 .periods button.current { background: rgba(255, 255, 255, 0.07); color: var(--text); }
 .periods .p-years { font-variant-numeric: tabular-nums; color: var(--muted); }
 .periods button.current .p-years { color: var(--accent); }
+
+/* ---------- Listen button + pictures in the panel ---------- */
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 7px 16px 7px 13px;
+  border: 1px solid var(--text-soft);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 500 13px var(--sans);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.listen:hover, .listen[aria-pressed="true"] { background: var(--text); color: var(--ink); }
+.listen:focus-visible { outline: 1px solid var(--text); outline-offset: 3px; }
+.listen-icon { font-size: 9px; }
+
+.panel-photo { margin: 24px 0 0; }
+
+.panel-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.05);
+  border: 1px solid var(--line);
+}
+
+.panel-photo figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.photo-credit { display: block; margin-top: 2px; font-size: 11px; opacity: 0.8; }
+
+/* ---------- Subtitles for the narrator (narration.js) ---------- */
+.captions {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 25;
+  width: min(680px, calc(100vw - 120px));   /* leaves room for the volume control */
+  padding: 14px 52px 16px 24px;
+  background: rgba(10, 10, 10, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.captions[hidden] { display: none; }
+.captions.shown { opacity: 1; transform: translate(-50%, 0); }
+
+.captions-title {
+  margin: 0 0 6px;
+  font-family: var(--condensed);
+  font-size-adjust: 0.56;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.captions-line {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.captions-line.in { animation: caption-in 0.4s ease; }
+
+@keyframes caption-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.captions-stop {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.captions-stop:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+.captions-stop:focus-visible { outline: 1px solid var(--text); }
+
+@media (max-width: 600px) {
+  .captions { left: 12px; right: 68px; bottom: 16px; width: auto; padding: 12px 40px 12px 16px; transform: translateY(8px); }
+  .captions.shown { transform: none; }
+  .captions-line { font-size: 15px; }
+}
 
 /* ---------- Sound controls: vertical volume slider + mute button ---------- */
 .sound-controls {
