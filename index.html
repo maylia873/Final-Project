@@ -123,6 +123,11 @@
     <section class="map-card" aria-label="Interactive map of who ruled each state">
       <!-- The big year number is drawn inside the map, below Sabah (see script.js) -->
       <div class="map-top">
+        <header class="site-header">
+          <h2 class="site-title">Penjajahan</h2>
+          <p class="site-subtitle">Malaysia’s History of Colonialism</p>
+          <p class="site-about"><em>Penjajahan</em> is the Malay word for colonisation. This map shows who held power in each state from 1500 to 1963. Move the slider to travel through time, then choose a date or a state to hear its story.</p>
+        </header>
         <ul id="legend" class="legend" aria-label="Legend"></ul>
       </div>
 
@@ -139,6 +144,14 @@
           <div class="slider-ends"><span>1500</span><span>1963</span></div>
         </div>
       </div>
+
+      <!-- Takes you to the panel below the map -->
+      <button id="scroll-more" class="scroll-more" type="button">
+        Scroll down for more information
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </section>
 
     <!-- INFO PANEL: overview, or the story of the state you clicked -->

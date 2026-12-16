@@ -10,23 +10,31 @@
    so a treaty signed mid-year only changes the colour from that year onwards.
    ========================================================= */
 
-// Grayscale theme: local rule is gray and independence is white, so colour only
-// appears where a foreign power was in control. Those colours are kept muted.
-// Rulers with a "stripe" are drawn as the base colour with diagonal stripes:
-// they mark looser or in-between relationships.
+// Local rule is gray and independence is white. Each foreign power takes a colour
+// from its flag, brightened a little where needed to show up on the dark page:
+//   Siam        red and white (red flag with a white elephant)
+//   Portugal    green (modern flag)
+//   Netherlands orange (the Prince's Flag: orange, white and blue)
+//   Britain     blue (Union Jack)
+//   Brooke      yellow (Sarawak flag: yellow with a black and red cross)
+//   Japan       red (the red sun)
+//   Thailand    red, white and blue (the flag since 1917)
+// Rulers with a "stripe" are drawn as the base colour with diagonal stripes
+// ("stripe2" adds a third colour). Stripes on gray mark looser control.
+// "accent" is the tag border and ship's flag colour, if it isn't the stripe or base colour.
 // "short" is the name shown in the bordered tag beside each state on the map.
 // Tags appear only while a foreign power is in charge (not for local rule or independence).
 const RULERS = {
   local:       { label: 'Local rule',                  short: 'Local rule',    color: '#555555' },
-  tributary:   { label: 'Tributary to Siam',           short: 'Tributary to Siam', color: '#555555', stripe: '#B5A46E' },
-  siam:        { label: 'Siamese rule',                short: 'Siam',          color: '#B5A46E' },
-  portuguese:  { label: 'Portuguese',                  short: 'Portuguese',    color: '#8C7BA0' },
-  dutch:       { label: 'Dutch',                       short: 'Dutch',         color: '#B08A6A' },
-  partial:     { label: 'Partial British control',     short: 'Partly British', color: '#555555', stripe: '#6F8CA8' },
-  british:     { label: 'British',                     short: 'British',       color: '#6F8CA8' },
-  brooke:      { label: 'Brooke Rajahs',               short: 'Brooke Rajahs', color: '#809478' },
-  japan:       { label: 'Japanese occupation',         short: 'Japan',         color: '#A66B65' },
-  thai:        { label: 'Thai rule (Japanese-backed)', short: 'Thailand',      color: '#B5A46E', stripe: '#A66B65' },
+  tributary:   { label: 'Tributary to Siam',           short: 'Tributary to Siam', color: '#555555', stripe: '#CF3D55' },
+  siam:        { label: 'Siamese rule',                short: 'Siam',          color: '#B3243C', stripe: '#F2EEE6', accent: '#CF3D55' },
+  portuguese:  { label: 'Portuguese',                  short: 'Portuguese',    color: '#1E8A4C' },
+  dutch:       { label: 'Dutch',                       short: 'Dutch',         color: '#F0801E' },
+  partial:     { label: 'Partial British control',     short: 'Partly British', color: '#555555', stripe: '#5B84EA' },
+  british:     { label: 'British',                     short: 'British',       color: '#3A62C8' },
+  brooke:      { label: 'Brooke Rajahs',               short: 'Brooke Rajahs', color: '#F2C21A' },
+  japan:       { label: 'Japanese occupation',         short: 'Japan',         color: '#E0302F' },
+  thai:        { label: 'Thai rule (Japanese-backed)', short: 'Thailand',      color: '#B3243C', stripe: '#F2EEE6', stripe2: '#34489E', accent: '#CF3D55' },
   independent: { label: 'Independent',                 short: 'Independent',   color: '#E6E6E6' }
 };
 

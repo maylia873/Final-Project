@@ -86,7 +86,7 @@ function textColorFor(hex) {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111111' : '#F2F2F2';
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 140 ? '#111111' : '#F2F2F2';
 }
 
 // Striped rulers (tributary, partial British, Thai) use an SVG pattern on the map
@@ -97,9 +97,18 @@ function fillFor(key) {
 
 function swatchBg(key) {
   const r = RULERS[key];
+  if (r.stripe2) {
+    return `repeating-linear-gradient(45deg, ${r.stripe} 0 2px, ${r.stripe2} 2px 4px, ${r.color} 4px 6px)`;
+  }
   return r.stripe
     ? `repeating-linear-gradient(45deg, ${r.stripe} 0 2px, ${r.color} 2px 5px)`
     : r.color;
+}
+
+// The one colour that stands for a power on its tag border and ship's flag
+function accentFor(key) {
+  const r = RULERS[key];
+  return r.accent || r.stripe || r.color;
 }
 
 function latestMoment(y) {
@@ -128,7 +137,8 @@ function buildMap() {
       width: 6, height: 6, patternTransform: 'rotate(45)'
     }, defs);
     el('rect', { width: 6, height: 6, fill: r.color }, pattern);
-    el('rect', { width: 2.2, height: 6, fill: r.stripe }, pattern);
+    el('rect', { width: r.stripe2 ? 2 : 2.2, height: 6, fill: r.stripe }, pattern);
+    if (r.stripe2) el('rect', { x: 2, width: 2, height: 6, fill: r.stripe2 }, pattern);
   });
 
   // Sea label + dashed line showing the shortened gap
@@ -266,6 +276,10 @@ function render() {
       // Light text gets a dark outline, dark text a light one
       label.style.fill = ink;
       label.style.stroke = ink === '#111111' ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.55)';
+      // White stripes (Siam, Thailand) need a solid, thicker outline
+      const busy = RULERS[ruler].stripe === '#F2EEE6';
+      label.style.strokeWidth = busy ? '4px' : '';
+      if (busy) label.style.stroke = '#111111';
     }
 
     // When the ruler changes, update the coloniser tag beside the state
@@ -298,7 +312,7 @@ function updateTag(state, els, ruler) {
   if (show) {
     const r = RULERS[ruler];
     tag.text.textContent = r.short || r.label;
-    tag.rect.style.stroke = r.stripe || r.color;
+    tag.rect.style.stroke = accentFor(ruler);
     layoutTag(state, tag);
     // Swapping straight from one power to another: fade the new name in
     if (els.ruler !== null && !NOT_COLONISER.includes(els.ruler) && !REDUCE_MOTION) {
@@ -658,13 +672,12 @@ function sendArrivals(fromYear, toYear) {
 }
 
 function sailArrival(voyage) {
-  const ruler = RULERS[voyage.ruler];
   const ship = el('g', { class: 'arrival-ship', 'aria-hidden': 'true' }, shipsLayer);
   const bob = el('g', { class: 'voyage-bob' }, ship);
   el('use', { href: '#ship', x: -24, y: -31, width: 48, height: 36 }, bob);
   // A flag in the power's colour on top of the mainmast
   el('line', { x1: -2.4, y1: -28.5, x2: -2.4, y2: -39, class: 'arrival-pole' }, bob);
-  el('path', { d: 'M-2.4 -39 L-15 -35.5 L-2.4 -32 Z', fill: ruler.stripe || ruler.color, class: 'arrival-flag' }, bob);
+  el('path', { d: 'M-2.4 -39 L-15 -35.5 L-2.4 -32 Z', fill: accentFor(voyage.ruler), class: 'arrival-flag' }, bob);
 
   const pointAt = makeRoute(voyage.route);
   let startTime = null;
@@ -693,6 +706,11 @@ function cancelVoyage() {
   voyageFrame = null;
   if (voyageShip) voyageShip.classList.remove('sailing');
 }
+
+// "Scroll down for more information" under the slider
+document.getElementById('scroll-more').addEventListener('click', () => {
+  panel.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
+});
 
 // ---------- Start ----------
 buildMap();
