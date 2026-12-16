@@ -14,7 +14,9 @@
      Narrator.play(key, title, lines, item)   start (stops anything playing)
      Narrator.stop()
      Narrator.current()                       key of what is playing, or null
+     Narrator.refresh(title)                  redraws the subtitle after the language changes
      Narrator.onChange(fn)                    called when it starts or stops
+     Narrator.onTime(fn)                      called with (item, seconds) while a recording plays
    ========================================================= */
 
 const Narrator = (function () {
@@ -78,7 +80,20 @@ const Narrator = (function () {
     lineEl.replaceChildren(line);
   }
 
+  // A line in the language on screen (the voice itself stays English)
+  function lineAt(i) {
+    const { item, key, lines } = current;
+    return (Language.subtitles(item, key, lines.length) || lines)[i];
+  }
+
+  function refresh(title) {
+    if (!current) return;
+    titleEl.textContent = title;
+    showLine(lineAt(current.index));
+  }
+
   // ---------- Choosing a voice ----------
+
   // Prefer the smoother "Natural" voices (Edge), then British English, then any English.
   let voice = null;
   function pickVoice() {
@@ -107,6 +122,7 @@ const Narrator = (function () {
   let timer = null;     // subtitle timer (silent mode) or safety timer
   let audio = null;     // a recorded voice, if the item has one
   const listeners = [];
+  const timeListeners = [];
 
   function notify() { listeners.forEach(fn => fn(current ? current.key : null)); }
 
@@ -139,7 +155,7 @@ const Narrator = (function () {
     if (i >= current.lines.length) { finish(); return; }
     current.index = i;
     const text = current.lines[i];
-    showLine(text);
+    showLine(lineAt(i));
 
     // A full pause after a sentence, only a short one mid-sentence
     const gap = /[.!?…"”’)]$/.test(text) ? LINE_GAP : 80;
@@ -160,8 +176,15 @@ const Narrator = (function () {
     u.lang = voice ? voice.lang : 'en-GB';
     u.rate = RATE;
     u.volume = level;
-    u.onend = next;
-    u.onerror = next;
+    // If the line was over too fast to have been spoken (no working voice on this
+    // computer), leave time to read the subtitle
+    const from = performance.now();
+    u.onend = u.onerror = () => {
+      if (t !== token) return;
+      if (performance.now() - from > text.length * 25) { next(); return; }
+      clearTimeout(timer);
+      timer = setTimeout(next, readingTime(text));
+    };
     current.utterance = u;              // keep a reference, or Chrome may drop the events
     synth.speak(u);
     // Safety net: some browsers occasionally never report the end of a line
@@ -184,18 +207,19 @@ const Narrator = (function () {
     });
     audio.addEventListener('timeupdate', () => {
       if (t !== token || !starts) return;
+      timeListeners.forEach(fn => fn(item, audio.currentTime));
       let i = 0;
       starts.forEach((s, n) => { if (audio.currentTime >= s) i = n; });
       if (i !== current.index || !lineEl.textContent) {
         current.index = i;
-        showLine(lines[i]);
+        showLine(lineAt(i));
       }
     });
     audio.addEventListener('ended', () => { if (t === token) finish(); });
     // If the file is missing, fall back to the browser's voice
     audio.addEventListener('error', () => { if (t === token) { audio = null; speakLine(t, 0); } });
-    showLine(lines[0]);
     current.index = 0;
+    showLine(lineAt(0));
     audio.play().catch(() => {});
   }
 
@@ -240,9 +264,11 @@ const Narrator = (function () {
 
   return {
     play,
+    refresh,
     stop: () => stop(false),
     current: () => (current ? current.key : null),
-    onChange: fn => listeners.push(fn)
+    onChange: fn => listeners.push(fn),
+    onTime: fn => timeListeners.push(fn)
   };
 })();
 

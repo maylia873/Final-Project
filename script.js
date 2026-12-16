@@ -143,7 +143,7 @@ function buildMap() {
 
   // Sea label + dashed line showing the shortened gap
   const sea = el('text', { class: 'sea-label', x: project([5.7, 106.4])[0], y: project([5.7, 106.4])[1] }, svg);
-  sea.textContent = 'South China Sea';
+  sea.textContent = t('South China Sea');
   const [gx, gy1] = project([3.4, 105.0]);
   const [, gy2] = project([0.9, 105.0]);
   el('line', { class: 'gap-line', x1: gx, y1: gy1, x2: gx, y2: gy2 }, svg);
@@ -160,7 +160,7 @@ function buildMap() {
   const brunei = el('g', { class: 'neutral', 'aria-hidden': 'true' }, svg);
   BRUNEI.shape.forEach(ring => el('path', { d: ringToPath(ring) }, brunei));
   const [bx, by] = project(BRUNEI.label);
-  el('text', { x: bx, y: by }, brunei).textContent = 'Brunei';
+  el('text', { class: 'brunei-label', x: bx, y: by }, brunei).textContent = t('Brunei');
 
   const labelsGroup = el('g', { class: 'labels' }, svg);
 
@@ -184,7 +184,7 @@ function buildMap() {
 
     const [lx, ly] = project(state.label);
     const label = el('text', { x: lx, y: ly }, labelsGroup);
-    label.textContent = state.shortName || state.name;
+    label.textContent = t(state.shortName || state.name);
     if (state.labelAnchor) label.style.textAnchor = state.labelAnchor;
     if (state.labelSize) label.style.fontSize = state.labelSize + 'px';
     if (state.small || state.labelOutside) label.classList.add('outside');
@@ -230,7 +230,7 @@ function buildLegend() {
   Object.entries(RULERS).forEach(([key, r]) => {
     const li = document.createElement('li');
     li.dataset.ruler = key;
-    li.innerHTML = `<span class="swatch" style="background:${swatchBg(key)}"></span>${r.label}`;
+    li.innerHTML = `<span class="swatch" style="background:${swatchBg(key)}"></span>${t(r.label)}`;
     legendEl.appendChild(li);
   });
 }
@@ -242,17 +242,52 @@ function buildTicks() {
     btn.className = 'tick';
     btn.dataset.year = m.year;
     btn.style.left = (yearToPos(m.year) / SLIDER_MAX * 100) + '%';
-    btn.title = `${m.year}: ${m.text}`;
-    btn.setAttribute('aria-label', `Jump to ${m.year}: ${m.text}`);
+    nameTick(btn, m);
     btn.addEventListener('click', () => {
-      stopPlay(); cancelVoyage(); setYear(m.year);
+      stopPlay(); cancelVoyage();
+      const delay = shipDelay(year, m.year);
+      setYear(m.year);
       narrate(`moment-${m.year}`);
+      showPhotos(`moment-${m.year}`, delay);
     });
     ticksEl.appendChild(btn);
   });
 }
 
+function nameTick(btn, m) {
+  const name = `${m.year}: ${momentText(m)}`;
+  btn.title = name;
+  btn.setAttribute('aria-label', name);
+}
+
+// ---------- Switching language (language.js) ----------
+function momentText(m) { return t(m.text, null, `moment:${m.year}`); }
+
+// Some notes are shared by several states, so they have one translation each
+const SHARED_NOTES = new Map([
+  [POSTWAR, 'note:postwar'], [MERDEKA, 'note:merdeka'], [THAI, 'note:thai'], [TREATY_1909, 'note:treaty']
+]);
+function noteText(state, from, note) {
+  return t(note, null, SHARED_NOTES.get(note) || `note:${state.id}-${from}`);
+}
+
+Language.onChange(() => {
+  svg.querySelector('.sea-label').textContent = t('South China Sea');
+  svg.querySelector('.brunei-label').textContent = t('Brunei');
+  STATES.forEach(s => {
+    stateEls[s.id].label.textContent = t(s.shortName || s.name);
+    stateEls[s.id].ruler = null;      // makes render() rewrite the coloniser tags
+  });
+  legendEl.innerHTML = '';
+  buildLegend();
+  ticksEl.querySelectorAll('.tick').forEach((btn, i) => nameTick(btn, KEY_MOMENTS[i]));
+  render();
+  const playing = Narrator.current();
+  if (playing) Narrator.refresh(narrationFor(playing).title);
+});
+
 // ---------- Update everything for the current year ----------
+
 function render() {
   yearEl.textContent = year;
   // While playing, keep the exact position so the thumb glides smoothly
@@ -287,7 +322,7 @@ function render() {
       updateTag(state, els, ruler);
       els.ruler = ruler;
     }
-    group.setAttribute('aria-label', `${state.name}: ${RULERS[ruler].label} in ${year}`);
+    group.setAttribute('aria-label', `${t(state.name)}: ${t(RULERS[ruler].label)}, ${year}`);
   });
 
   legendEl.querySelectorAll('li').forEach(li => {
@@ -311,7 +346,7 @@ function updateTag(state, els, ruler) {
   const show = !NOT_COLONISER.includes(ruler);
   if (show) {
     const r = RULERS[ruler];
-    tag.text.textContent = r.short || r.label;
+    tag.text.textContent = t(r.short || r.label);
     tag.rect.style.stroke = accentFor(ruler);
     layoutTag(state, tag);
     // Swapping straight from one power to another: fade the new name in
@@ -352,7 +387,28 @@ function renderPanel(moment) {
   } else {
     renderOverview(moment);
   }
+  renderExplore();
 }
+
+// Pictures, videos and articles for the state or date on screen
+// (listed in media.js, drawn by explore.js)
+function renderExplore() {
+  if (selectedId) {
+    const state = STATES.find(s => s.id === selectedId);
+    const { from, to } = periodAt(state, year);
+    const years = to ? t('{from} to {to}', { from, to }) : t('from {from}', { from });
+    // A date's whole topic shared with a state brings its introduction along
+    const topic = STATE_TOPICS[state.id][from];
+    const shared = Object.keys(TOPICS).find(y => TOPICS[y] === topic);
+    Explore.show(`${state.id}-${from}`, `${t(state.name)}, ${years}`, topic, shared && topicText(shared));
+
+  } else {
+    const start = Math.max(...Object.keys(TOPICS).map(Number).filter(y => y <= year));
+    Explore.show(`date-${start}`, `${start} · ${t(TOPICS[start].title, null, `topic:${start}`)}`, TOPICS[start], topicText(start));
+  }
+}
+
+function topicText(y) { return t(TOPICS[y].text, null, `topic-text:${y}`); }
 
 // Overview: how many states each power held this year
 function renderOverview(moment) {
@@ -369,13 +425,13 @@ function renderOverview(moment) {
   ).join('');
 
   const list = order.map(k =>
-    `<li><span class="swatch" style="background:${swatchBg(k)}"></span>${RULERS[k].label}
-       <span class="count">${counts[k]} of ${total}</span></li>`
+    `<li><span class="swatch" style="background:${swatchBg(k)}"></span>${t(RULERS[k].label)}
+       <span class="count">${t('{n} of {total}', { n: counts[k], total })}</span></li>`
   ).join('');
 
   panel.innerHTML = `
-    <p class="eyebrow">Overview</p>
-    <h2>Who ruled in ${year}</h2>
+    <p class="eyebrow">${t('Overview')}</p>
+    <h2>${t('Who ruled in {year}', { year })}</h2>
     <div class="panel-grid">
       <div>
         <div class="stack" role="img" aria-label="Share of states by ruler">${bar}</div>
@@ -384,11 +440,11 @@ function renderOverview(moment) {
       <div>
         <div class="event-card">
           <span class="event-year">${moment.year}</span>
-          <p>${moment.text}</p>
+          <p>${momentText(moment)}</p>
           ${listenButton(`moment-${moment.year}`)}
         </div>
         ${photo(moment.image)}
-        <p class="hint">Tap a date under the slider or a state on the map to hear its story.</p>
+        <p class="hint">${t('Tap a date under the slider or a state on the map to hear its story.')}</p>
       </div>
     </div>`;
 }
@@ -399,20 +455,34 @@ function narrationFor(key) {
   const [kind, id] = key.split('-');
   if (kind === 'moment') {
     const m = [START_MOMENT, ...KEY_MOMENTS].find(x => String(x.year) === id);
-    return m && { title: `${m.year} · ${m.text}`, lines: m.narration, item: m };
+    return m && { title: `${m.year} · ${momentText(m)}`, lines: m.narration, item: m };
   }
   const s = STATES.find(x => x.id === id);
   if (!s) return s;
   // Some states have a narration of their own for the period on screen
   const { from } = periodAt(s, year);
   const era = s.eras && s.eras[from];
-  if (era) return { title: era.title || `${s.name} · ${from}`, lines: era.subtitles.map(l => l[1]), item: era };
-  return { title: s.name, lines: s.narration || splitSentences(s.story), item: s };
+  if (era) return { title: era.title ? t(era.title) : `${t(s.name)} · ${from}`, lines: era.subtitles.map(l => l[1]), item: era };
+  return { title: t(s.name), lines: s.narration || splitSentences(s.story), item: s };
 }
 
 function narrate(key) {
   const n = narrationFor(key);
   if (n && n.lines) Narrator.play(key, n.title, n.lines, n.item);
+}
+
+// Float the photos for a date or state over the darkened screen (popup.js).
+// Keys are the same as for the narration.
+function showPhotos(key, delay = 250) {
+  const [kind, id] = key.split('-');
+  const topic = kind === 'moment' ? TOPICS[id] : STATE_TOPICS[id][periodAt(STATES.find(s => s.id === id), year).from];
+  PhotoPopup.open(topic && topic.pictures, { delay, auto: true });
+}
+
+// If moving forward sends a ship in, the photo waits until it has nearly arrived
+function shipDelay(fromYear, toYear) {
+  const sailing = !REDUCE_MOTION && VOYAGES.some(v => v.year > fromYear && v.year <= toYear);
+  return sailing ? ARRIVAL_MS - 400 : 250;
 }
 
 // The "Listen" button in the panel; it turns into "Stop" while that story plays
@@ -421,14 +491,14 @@ function listenButton(key) {
   if (!n || !n.lines) return '';
   const on = Narrator.current() === key;
   return `<button type="button" class="listen" data-action="listen" data-key="${key}" aria-pressed="${on}">
-      <span class="listen-icon" aria-hidden="true">${on ? '■' : '▶'}</span>${on ? 'Stop' : 'Listen'}</button>`;
+      <span class="listen-icon" aria-hidden="true">${on ? '■' : '▶'}</span>${t(on ? 'Stop' : 'Listen')}</button>`;
 }
 
 Narrator.onChange(key => {
   panel.querySelectorAll('[data-action="listen"]').forEach(btn => {
     const on = btn.dataset.key === key;
     btn.setAttribute('aria-pressed', String(on));
-    btn.innerHTML = `<span class="listen-icon" aria-hidden="true">${on ? '■' : '▶'}</span>${on ? 'Stop' : 'Listen'}`;
+    btn.innerHTML = `<span class="listen-icon" aria-hidden="true">${on ? '■' : '▶'}</span>${t(on ? 'Stop' : 'Listen')}`;
   });
 });
 
@@ -449,30 +519,30 @@ function renderStatePanel(state) {
 
   const rows = state.periods.map((p, i) => {
     const next = state.periods[i + 1];
-    const years = next ? `${p[0]}–${next[0]}` : `from ${p[0]}`;
+    const years = next ? `${p[0]}–${next[0]}` : t('from {from}', { from: p[0] });
     const r = RULERS[p[1]];
-    return `<li><button type="button" data-year="${p[0]}" class="${i === now.index ? 'current' : ''}" title="${p[2]}">
+    return `<li><button type="button" data-year="${p[0]}" class="${i === now.index ? 'current' : ''}" title="${noteText(state, p[0], p[2])}">
         <span class="swatch" style="background:${swatchBg(p[1])}"></span>
         <span class="p-years">${years}</span>
-        <span class="p-label">${r.label}</span>
+        <span class="p-label">${t(r.label)}</span>
       </button></li>`;
   }).join('');
 
   panel.innerHTML = `
-    <button type="button" class="back" data-action="back">← All states</button>
-    <p class="eyebrow">State</p>
-    <h2>${state.name}</h2>
+    <button type="button" class="back" data-action="back">${t('← All states')}</button>
+    <p class="eyebrow">${t('State')}</p>
+    <h2>${t(state.name)}</h2>
     <div class="panel-grid">
       <div>
         <p class="ruler-now"><span class="swatch" style="background:${swatchBg(now.ruler)}"></span>
-          <span>In ${year}: <strong>${ruler.label}</strong></span></p>
-        <p class="period-note">${now.note}</p>
-        <p class="story">${state.story}</p>
+          <span>${t('In {year}:', { year })} <strong>${t(ruler.label)}</strong></span></p>
+        <p class="period-note">${noteText(state, now.from, now.note)}</p>
+        <p class="story">${t(state.story, null, `story:${state.id}`)}</p>
         ${listenButton(`state-${state.id}`)}
         ${photo(state.image)}
       </div>
       <div>
-        <h3>Timeline</h3>
+        <h3>${t('Timeline')}</h3>
         <ol class="periods">${rows}</ol>
       </div>
     </div>`;
@@ -486,11 +556,14 @@ panel.addEventListener('click', e => {
   if (listen) {
     const key = listen.dataset.key;
     if (Narrator.current() === key) Narrator.stop();
-    else narrate(key);
+    else { narrate(key); showPhotos(key); }
     return;
   }
   const row = e.target.closest('button[data-year]');
-  if (row) { stopPlay(); cancelVoyage(); setYear(Number(row.dataset.year)); }
+  if (row) {
+    stopPlay(); cancelVoyage(); setYear(Number(row.dataset.year));
+    showPhotos(`state-${selectedId}`);
+  }
 });
 
 // ---------- Selecting a state ----------
@@ -504,8 +577,13 @@ function selectState(id) {
     group.parentNode.appendChild(group); // bring to front so the outline shows fully
   }
   // Tell the state's story aloud; closing the state stops it
-  if (selectedId) narrate(`state-${selectedId}`);
-  else if ((Narrator.current() || '').startsWith('state-')) Narrator.stop();
+  if (selectedId) {
+    narrate(`state-${selectedId}`);
+    showPhotos(`state-${selectedId}`);
+  } else {
+    PhotoPopup.close();
+    if ((Narrator.current() || '').startsWith('state-')) Narrator.stop();
+  }
 
   // The map stays in view while the story is told; the written story is in
   // the panel below, for anyone who scrolls down to read more
@@ -514,7 +592,9 @@ function selectState(id) {
 
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (Narrator.current()) Narrator.stop();
+  if (Film.isOpen()) Film.close();
+  else if (PhotoPopup.isOpen()) PhotoPopup.close();
+  else if (Narrator.current()) Narrator.stop();
   else if (selectedId) selectState(null);
 });
 
@@ -528,8 +608,8 @@ function stopMomentNarration() {
 function showTooltip(state, event) {
   const { ruler } = periodAt(state, year);
   const r = RULERS[ruler];
-  tooltip.innerHTML = `<strong>${state.name}</strong>
-    <span><span class="swatch" style="background:${swatchBg(ruler)}"></span>${r.label}</span>`;
+  tooltip.innerHTML = `<strong>${t(state.name)}</strong>
+    <span><span class="swatch" style="background:${swatchBg(ruler)}"></span>${t(r.label)}</span>`;
   tooltip.hidden = false;
 
   const cardBox = mapCard.getBoundingClientRect();
@@ -561,7 +641,7 @@ function setYear(y) {
 }
 
 slider.addEventListener('input', () => {
-  stopPlay(); cancelVoyage(); stopMomentNarration();
+  stopPlay(); cancelVoyage(); stopMomentNarration(); PhotoPopup.close();
   setYear(posToYear(Number(slider.value)));
 });
 
@@ -571,6 +651,7 @@ let playPos = 0;
 function startPlay() {
   cancelVoyage();
   stopMomentNarration();
+  PhotoPopup.close();
   if (year >= MAX_YEAR) setYear(MIN_YEAR);
   playPos = yearToPos(year);
   playBtn.textContent = '❚❚';
@@ -712,13 +793,20 @@ document.getElementById('scroll-more').addEventListener('click', () => {
   panel.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
 });
 
+document.getElementById('back-to-map').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
+});
+
 // ---------- Start ----------
+
 buildMap();
 buildLegend();
 buildTicks();
 setYear(MIN_YEAR);
 
 // Tag boxes are sized to their text, so re-measure once the fonts have loaded
-document.fonts.ready.then(() => {
+function layoutAllTags() {
   STATES.forEach(s => { const els = stateEls[s.id]; if (els.tag && els.tag.text.textContent) layoutTag(s, els.tag); });
-});
+}
+document.fonts.ready.then(layoutAllTags);
+document.fonts.addEventListener('loadingdone', layoutAllTags);   // the Korean fonts load when first used

@@ -40,6 +40,8 @@ const Sound = (function () {
   let duckLevel = 1;                  // 1 normally, lower while the narrator speaks
   let duckFade = null;
   const DUCKED = 0.3;
+  let ducked = false;                 // the narrator is speaking
+  let hushed = false;                 // a video is playing
 
   // The music's real volume = fade level × ducking × volume slider
   function applyMusicVolume() {
@@ -47,8 +49,17 @@ const Sound = (function () {
   }
 
   // Lower the music and waves while the narrator speaks, and bring them back after
-  function duck(on) {
-    const target = on ? DUCKED : 1;
+  function duck(on) { ducked = on; applyDuck(); }
+
+  // Silence them while a video plays (explore.js)
+  function hush(on) {
+    if (on === hushed) return;
+    hushed = on;
+    applyDuck();
+  }
+
+  function applyDuck() {
+    const target = hushed ? 0 : ducked ? DUCKED : 1;
     clearInterval(duckFade);
     const start = duckLevel;
     let i = 0;
@@ -255,5 +266,5 @@ const Sound = (function () {
   function level() { return muted ? 0 : volume; }
   function onChange(fn) { listeners.push(fn); }
 
-  return { start, setOcean, setMusic, bell, duck, level, onChange };
+  return { start, setOcean, setMusic, bell, duck, hush, level, onChange };
 })();

@@ -46,10 +46,10 @@
   --muted: #7E7E7E;
   --accent: #FFFFFF;
   --ink: #0A0A0A;
-  --serif: 'Oldstyle HPLHS', Georgia, 'Times New Roman', serif;          /* headline type */
+  --serif: 'Oldstyle HPLHS', 'Noto Serif KR', Georgia, 'Times New Roman', serif;          /* headline type */
   --smallcaps: 'Oldstyle HPLHS Small Caps', 'Oldstyle HPLHS', Georgia, serif;
-  --sans: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;                    /* information text */
-  --condensed: 'TGL Engschrift', 'Arial Narrow', 'Roboto Condensed', sans-serif; /* map labels, small caps labels */
+  --sans: 'Source Sans 3', 'Noto Sans KR', 'Segoe UI', system-ui, sans-serif;                    /* information text */
+  --condensed: 'TGL Engschrift', 'Noto Sans KR', 'Arial Narrow', 'Roboto Condensed', sans-serif; /* map labels, small caps labels */
 }
 
 * { box-sizing: border-box; }
@@ -619,6 +619,324 @@ body {
 
 .photo-credit { display: block; margin-top: 2px; font-size: 11px; opacity: 0.8; }
 
+/* ---------- Pictures, videos and reading (explore.js) ---------- */
+.explore[hidden] { display: none; }
+.explore h3 { margin: 32px 0 12px; }
+.explore-text { margin: 0; max-width: 68ch; color: var(--text-soft); }
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 28px 24px;
+}
+
+.explore-item { margin: 0; min-width: 0; }
+
+/* The box around a picture or video. The whole picture always shows, never cropped. */
+.explore-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.explore-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.05);
+}
+
+.in-colour .explore-frame img { filter: none; }
+.in-colour .explore-frame img.loaded { background: #F4F4F4; }   /* some maps have a see-through background */
+.explore-frame.missing { display: none; }
+.explore-frame:hover { border-color: var(--muted); }
+.explore-frame:focus-visible { outline: 1px solid var(--text); outline-offset: 3px; }
+
+.explore figcaption { margin-top: 10px; font-size: 14px; color: var(--text-soft); }
+.explore .photo-credit { font-size: 12px; color: var(--muted); opacity: 1; }
+
+.explore a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.explore a:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* Videos: YouTube's still picture, with a play button and the length */
+.explore-video .explore-frame { aspect-ratio: 16 / 9; overflow: hidden; }
+.explore-video .explore-frame img { object-fit: cover; opacity: 0.75; transition: opacity 0.2s; }
+.explore-video .explore-frame:hover img { opacity: 1; }
+.explore-video .explore-frame.missing { display: block; }   /* still playable without its picture */
+.explore-video .missing img { display: none; }
+
+.play-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.65);
+  transform: translate(-50%, -50%);
+  transition: background 0.2s, color 0.2s;
+}
+
+.explore-frame:hover .play-mark { background: var(--text); color: var(--ink); }
+
+.video-length {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 1px 7px;
+  background: rgba(10, 10, 10, 0.85);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-title { margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: var(--text-soft); }
+.video-by { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+/* An open video moves to the top of the videos and gets the full width */
+.explore-video.playing { grid-column: 1 / -1; order: -1; max-width: 860px; }
+.explore-video.playing > .explore-frame { display: none; }
+
+.explore-player iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000000;
+}
+
+.explore-player .back { margin: 12px 0 0; }
+
+.explore-read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+/* Keep clear of the volume control at the bottom right on phones */
+@media (max-width: 600px) {
+  .explore { padding-bottom: 120px; }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 48px 72px 56px 16px;   /* keeps clear of the volume control */
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.footer-inner {
+  display: grid;
+  gap: 32px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 760px) {
+  .footer-inner { grid-template-columns: 1fr 1fr 1.4fr; }
+  .site-footer { padding-left: 72px; }
+}
+
+.site-footer p { margin: 0 0 4px; }
+.site-footer h2 {
+  margin: 0 0 8px;
+  font: 500 11px var(--condensed);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.site-footer .footer-title { font-family: var(--serif); font-size: 26px; font-size-adjust: none; line-height: 1.2; color: var(--text); }
+.footer-student { color: var(--text); }
+.site-footer a { color: inherit; text-underline-offset: 3px; }
+.site-footer a:hover { color: var(--text); }
+.site-footer .btn-link { display: block; max-width: 1200px; width: 100%; margin: 28px auto 0; text-align: left; }
+
+/* ---------- Language button + Korean text ---------- */
+.language {
+  min-width: 48px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.8);
+  color: var(--text-soft);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+}
+
+.language:hover { border-color: var(--muted); color: var(--text); }
+.language:focus-visible { outline: 1px solid var(--text); outline-offset: 3px; }
+
+:lang(ko) { word-break: keep-all; }          /* break Korean lines between words */
+:lang(ko) em { font-style: normal; }
+:lang(ko) .eyebrow, :lang(ko) .panel h3, :lang(ko) .site-footer h2, :lang(ko) .captions-title { letter-spacing: 0.06em; }
+:lang(ko) .quote p { line-height: 1.75; font-size: clamp(17px, 2.3vw, 25px); }
+
+/* ---------- Photo pop-up (popup.js) ---------- */
+
+/* Sits above the map and below the subtitles and volume control */
+.photo-popup {
+  --under: 190px;           /* room kept at the bottom for the subtitles */
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  padding: 32px 88px var(--under);
+  background: rgba(0, 0, 0, 0.88);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.photo-popup[hidden] { display: none; }
+.photo-popup.shown { opacity: 1; }
+
+/* The photo rises into place, then drifts gently */
+.popup-float {
+  max-width: 100%;
+  transform: translateY(28px) scale(0.95);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.photo-popup.shown .popup-float { transform: none; }
+
+.popup-photo {
+  margin: 0;
+  animation: popup-drift 7s ease-in-out infinite;
+}
+
+.popup-photo.in > * { animation: popup-in 0.6s ease; }
+
+@keyframes popup-drift {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes popup-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.popup-photo img {
+  display: block;
+  max-width: min(100%, 960px);
+  max-height: calc(100vh - var(--under) - 130px);
+  max-height: calc(100svh - var(--under) - 130px);
+  margin: 0 auto;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.05);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+}
+
+.popup-photo img[hidden] { display: none; }
+.popup-photo.in-colour img { filter: none; background: #F4F4F4; }
+
+.popup-photo figcaption {
+  max-width: 60ch;
+  margin: 14px auto 0;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--text);
+}
+
+.popup-photo .photo-credit { margin-top: 3px; font-size: 12px; color: var(--text-soft); opacity: 1; }
+.popup-photo a { color: inherit; text-underline-offset: 3px; }
+.popup-count { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.popup-btn {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.6);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.popup-btn:hover { background: var(--text); color: var(--ink); }
+.popup-btn:focus-visible { outline: 1px solid var(--text); outline-offset: 3px; }
+.popup-close { top: 20px; right: 20px; }
+.popup-prev { left: 20px; top: calc((100% - var(--under)) / 2); }
+.popup-next { right: 20px; top: calc((100% - var(--under)) / 2); }
+.photo-popup.single .popup-prev,
+.photo-popup.single .popup-next { display: none; }
+
+@media (max-width: 600px) {
+  .photo-popup { --under: 200px; padding: 76px 16px var(--under); }
+  .popup-photo img { max-height: calc(100svh - var(--under) - 190px); }
+  .popup-photo figcaption { font-size: 14px; }
+  .popup-close { top: 16px; right: 16px; }
+  .popup-prev, .popup-next { top: 16px; }
+  .popup-prev { left: 16px; }
+  .popup-next { left: 72px; right: auto; }
+}
+
+/* ---------- Merdeka film (film.js) ---------- */
+/* Laid out like the photo pop-up, and takes its place */
+.film {
+  --under: 190px;
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  padding: 32px 88px var(--under);
+  background: rgba(0, 0, 0, 0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.film.shown { opacity: 1; pointer-events: auto; }
+.film figure { width: min(100%, 960px, (100vh - var(--under) - 130px) * 16 / 9); margin: 0; }
+
+.film iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000000;
+  filter: grayscale(1);
+}
+
+.film figcaption { margin-top: 14px; font-size: 15px; line-height: 1.4; text-align: center; color: var(--text); }
+.film .photo-credit { margin-top: 3px; font-size: 12px; color: var(--text-soft); opacity: 1; }
+.film a { color: inherit; text-underline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .film { --under: 200px; padding: 76px 16px var(--under); }
+  .film figcaption { font-size: 14px; }
+}
+
 /* ---------- Subtitles for the narrator (narration.js) ---------- */
 .captions {
   position: fixed;
@@ -743,6 +1061,12 @@ body {
 @media (max-width: 600px) {
   .captions.finale { padding: 24px 56px; }
 }
+
+/* With a photo open, the words move below it instead of covering it */
+.photo-open .captions.finale { justify-content: flex-end; padding-bottom: 20px; background: none; }
+.photo-open .captions.finale .captions-title { margin-bottom: 6px; }
+.photo-open .captions.finale .captions-line { font-size: clamp(18px, 2.2vw, 28px); }
+.photo-open .captions.finale .captions-stop { margin-top: 8px; }
 
 /* ---------- Sound controls: vertical volume slider + mute button ---------- */
 .sound-controls {

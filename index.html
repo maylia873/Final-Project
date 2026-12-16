@@ -9,7 +9,7 @@
        Information text uses Source Sans 3 from Google Fonts (falls back to Segoe UI offline). -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -42,6 +42,7 @@
 
   <!-- Sound controls, bottom-right (appear once sound starts): vertical volume slider + mute button -->
   <div id="sound-controls" class="sound-controls" hidden>
+  <button id="language" class="language" type="button" lang="ko">한국어</button>
   <div class="volume-wrap">
     <input id="volume" class="volume" type="range" min="0" max="100" step="1" value="80" aria-label="Volume">
   </div>
@@ -66,7 +67,7 @@
       <img class="sound-bg" src="Assets/malaysia-flag.jpg" alt="">
       <div class="screen-inner">
         <img class="headphones" src="Assets/headphones.png" alt="" width="583" height="571">
-        <p class="sound-text">Best experienced with sound on.</p>
+        <p class="sound-text" data-i18n="page:sound">Best experienced with sound on.</p>
       </div>
       <button id="sound-continue" class="scroll-cue" type="button" data-next aria-label="Scroll to continue">
         <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
@@ -81,9 +82,9 @@
       <div class="screen-inner">
         <figure class="quote">
           <blockquote>
-            <p>“In the twenty-five years that have passed since the ending of the World War when the people of this country emerged from generations of humiliation under foreign occupation, we have accomplished much to our credit, overcome many difficulties and changed the course of our history.”</p>
+            <p data-i18n="page:quote">“In the twenty-five years that have passed since the ending of the World War when the people of this country emerged from generations of humiliation under foreign occupation, we have accomplished much to our credit, overcome many difficulties and changed the course of our history.”</p>
           </blockquote>
-          <figcaption>Tunku Abdul Rahman, farewell broadcast to the nation, 30 August 1970</figcaption>
+          <figcaption data-i18n="page:quote-by">Tunku Abdul Rahman, farewell broadcast to the nation, 30 August 1970</figcaption>
         </figure>
       </div>
       <button id="quote-continue" class="scroll-cue" type="button" data-next aria-label="Scroll to continue">
@@ -98,12 +99,12 @@
       <div class="moon"></div>
 
       <div class="intro-text">
-        <p class="eyebrow">1500 · The Strait of Melaka</p>
+        <p class="eyebrow" data-i18n="page:intro-eyebrow">1500 · The Strait of Melaka</p>
         <h1 id="intro-title" class="intro-title">Penjajahan</h1>
-        <p class="intro-lede">In 1511, Portuguese ships sailed into Melaka. Over the next 450 years, foreign powers took the land piece by piece, until Merdeka.</p>
+        <p class="intro-lede" data-i18n="page:intro-lede">In 1511, Portuguese ships sailed into Melaka. Over the next 450 years, foreign powers took the land piece by piece, until Merdeka.</p>
         <div class="intro-actions">
-          <button id="set-sail" class="btn-primary" type="button">Set sail</button>
-          <button id="skip-intro" class="btn-link" type="button">Skip intro</button>
+          <button id="set-sail" class="btn-primary" type="button" data-i18n="page:set-sail">Set sail</button>
+          <button id="skip-intro" class="btn-link" type="button" data-i18n="page:skip">Skip intro</button>
         </div>
       </div>
 
@@ -125,8 +126,8 @@
       <div class="map-top">
         <header class="site-header">
           <h2 class="site-title">Penjajahan</h2>
-          <p class="site-subtitle">Malaysia’s History of Colonialism</p>
-          <p class="site-about"><em>Penjajahan</em> is the Malay word for colonisation. This map shows who held power in each state from 1500 to 1963. Move the slider to travel through time, then choose a date or a state to hear its story.</p>
+          <p class="site-subtitle" data-i18n="page:subtitle">Malaysia’s History of Colonialism</p>
+          <p class="site-about" data-i18n="page:about"><em>Penjajahan</em> is the Malay word for colonisation. This map shows who held power in each state from 1500 to 1963. Move the slider to travel through time, then choose a date or a state to hear its story.</p>
         </header>
         <ul id="legend" class="legend" aria-label="Legend"></ul>
       </div>
@@ -147,7 +148,7 @@
 
       <!-- Takes you to the panel below the map -->
       <button id="scroll-more" class="scroll-more" type="button">
-        Scroll down for more information
+        <span data-i18n="page:scroll">Scroll down for more information</span>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -156,12 +157,43 @@
 
     <!-- INFO PANEL: overview, or the story of the state you clicked -->
     <aside id="panel" class="panel"></aside>
+
+    <!-- PICTURES, VIDEOS AND READING for the same date or state (explore.js, media.js) -->
+    <section id="explore" class="panel explore" aria-label="Pictures, videos and reading" hidden></section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <p class="footer-title">Penjajahan</p>
+        <p class="footer-student" data-i18n="footer:student">Nur Amira Natasha · 24101011</p>
+        <p data-i18n="footer:university">Seoul National University of Science and Technology (SEOULTECH)</p>
+        <p data-i18n="footer:about">UX Media Design final project, 2026</p>
+        <p data-i18n="footer:purpose">A student project made for education.</p>
+      </div>
+      <div>
+        <h2 data-i18n="footer:sources-title">Sources</h2>
+        <p data-i18n="footer:sources">The history is drawn from Wikipedia, UK Parliament treaty records, and university and archive sources. Each date and state lists articles to read further.</p>
+      </div>
+      <div>
+        <h2 data-i18n="footer:media-title">Pictures, film and sound</h2>
+        <p data-i18n="footer:media">Historical pictures are from Wikimedia Commons, with the credit under each one. The independence film is <a href="https://www.youtube.com/watch?v=XmjCOYNtUo8" target="_blank" rel="noopener">Merdeka for Malaya (1958)</a>, FINAS Malaysia. Videos play from YouTube. Flute music by Leberch. Narration made with ElevenLabs.</p>
+      </div>
+    </div>
+    <button id="back-to-map" class="btn-link" type="button" data-i18n="footer:top">Back to the map</button>
+  </footer>
+
 
   <script src="sound.js"></script>
   <script src="data.js"></script>
   <script src="voices.js"></script>
+  <script src="korean.js"></script>
+  <script src="language.js"></script>
   <script src="narration.js"></script>
+  <script src="media.js"></script>
+  <script src="popup.js"></script>
+  <script src="film.js"></script>
+  <script src="explore.js"></script>
   <script src="script.js"></script>
   <script src="intro.js"></script>
 </body>

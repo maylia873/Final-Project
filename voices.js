@@ -45,6 +45,16 @@ const INDEPENDENCE = {
 INDEPENDENCE.title = 'Independence';
 INDEPENDENCE.finale = true;   // shown in the middle of the screen, over a darkened map
 
+// The film that plays from "Merdeka!" onwards (film.js). Times are in seconds.
+INDEPENDENCE.film = {
+  id: 'XmjCOYNtUo8',          // the part of the YouTube link after "v="
+  start: 724,                 // where the film starts: just before Tunku's first shout (12:04)
+  soundUntil: 742.5,          // the crowd's shouts end here, and the film's own narrator begins
+  at: 60.1,                   // when in the narration to start it: just before "Merdeka!" at 61.3
+  caption: 'Tunku Abdul Rahman and the crowd shout “Merdeka!”, 31 August 1957',
+  credit: 'Merdeka for Malaya (1958), FINAS Malaysia'
+};
+
 const ERA_VOICES = {
   perlis: {
     1821: {
@@ -612,8 +622,8 @@ STATES.forEach(state => {
 // Dates on the slider that a recording also fits
 function voiceMoment(moment, clip) {
   if (!moment || !clip) return;
-  const { voice, subtitles, finale } = clip;
-  Object.assign(moment, { voice, subtitles, finale, narration: subtitles.map(s => s[1]) });
+  const { voice, subtitles, finale, film } = clip;
+  Object.assign(moment, { voice, subtitles, finale, film, narration: subtitles.map(s => s[1]) });
 }
 const momentIn = y => KEY_MOMENTS.find(m => m.year === y);
 voiceMoment(START_MOMENT, ERA_VOICES.melaka[1500]);
