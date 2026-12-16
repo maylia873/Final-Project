@@ -78,11 +78,15 @@ const Film = (function () {
   function reveal() {
     state = 'showing';
     clearTimeout(patience);
-    PhotoPopup.close();
     Sound.hush(true);
     layer.inert = false;
     layer.classList.add('shown');
     document.body.classList.add('photo-open');   // moves the words below the film
+    // Keep the photo behind until the film has faded in, so the map doesn't flash through
+    setTimeout(() => {
+      PhotoPopup.close();
+      if (state === 'showing') document.body.classList.add('photo-open');
+    }, 800);
   }
 
   // The shouts are over: fade the film's sound out and bring the music back
