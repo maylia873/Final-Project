@@ -397,15 +397,17 @@ function renderExplore() {
     const state = STATES.find(s => s.id === selectedId);
     const { from, to } = periodAt(state, year);
     const years = to ? t('{from} to {to}', { from, to }) : t('from {from}', { from });
-    // A date's whole topic shared with a state brings its introduction along
-    const topic = STATE_TOPICS[state.id][from];
-    const shared = Object.keys(TOPICS).find(y => TOPICS[y] === topic);
-    Explore.show(`${state.id}-${from}`, `${t(state.name)}, ${years}`, topic, shared && topicText(shared));
+    Explore.show(`${state.id}-${from}`, `${t(state.name)}, ${years}`, stateTopic(state, from));
 
   } else {
     const start = Math.max(...Object.keys(TOPICS).map(Number).filter(y => y <= year));
     Explore.show(`date-${start}`, `${start} · ${t(TOPICS[start].title, null, `topic:${start}`)}`, TOPICS[start], topicText(start));
   }
+}
+
+// Pictures, videos and reading for one state in the period starting in a year
+function stateTopic(state, from) {
+  return { ...STATE_TOPICS[state.id][from], pictures: STATE_PICTURES[state.id][from] };
 }
 
 function topicText(y) { return t(TOPICS[y].text, null, `topic-text:${y}`); }
@@ -475,7 +477,8 @@ function narrate(key) {
 // Keys are the same as for the narration.
 function showPhotos(key, delay = 250) {
   const [kind, id] = key.split('-');
-  const topic = kind === 'moment' ? TOPICS[id] : STATE_TOPICS[id][periodAt(STATES.find(s => s.id === id), year).from];
+  const state = STATES.find(s => s.id === id);
+  const topic = kind === 'moment' ? TOPICS[id] : stateTopic(state, periodAt(state, year).from);
   PhotoPopup.open(topic && topic.pictures, { delay, auto: true });
 }
 
@@ -512,6 +515,26 @@ function photo(image) {
     </figure>`;
 }
 
+// What happened in this period: the words of its narration, to read.
+// (The independence narration is the same everywhere, so it isn't repeated here.)
+function eraText(state, from) {
+  const era = state.eras && state.eras[from];
+  if (!era || era.finale) return '';
+  const lines = Language.subtitles(era, '', era.subtitles.length) || era.subtitles.map(l => l[1]);
+  return `<h3>${t('In this era')}</h3><p class="story">${lines.join(' ')}</p>`;
+}
+
+// How people were ruled and lived (facts.js)
+const FACT_TITLES = { want: 'What they wanted', rule: 'How it was ruled', life: 'Work and daily life', left: 'What it left behind' };
+function factsList(name) {
+  const facts = FACTS[name];
+  const rows = Object.keys(FACT_TITLES).filter(k => facts[k]).map(k =>
+    `<dt>${t(FACT_TITLES[k])}</dt><dd>${t(facts[k], null, `fact:${name}-${k}`)}</dd>`).join('');
+  const source = facts.source
+    ? `<p class="facts-source">${t('Source:')} <a href="${facts.source[1]}" target="_blank" rel="noopener">${facts.source[0]}</a></p>` : '';
+  return `<h3>${t('Life in this era')}</h3><dl class="facts">${rows}</dl>${source}`;
+}
+
 // One state's story and timeline
 function renderStatePanel(state) {
   const now = periodAt(state, year);
@@ -537,13 +560,16 @@ function renderStatePanel(state) {
         <p class="ruler-now"><span class="swatch" style="background:${swatchBg(now.ruler)}"></span>
           <span>${t('In {year}:', { year })} <strong>${t(ruler.label)}</strong></span></p>
         <p class="period-note">${noteText(state, now.from, now.note)}</p>
-        <p class="story">${t(state.story, null, `story:${state.id}`)}</p>
+        ${eraText(state, now.from)}
         ${listenButton(`state-${state.id}`)}
         ${photo(state.image)}
+        <h3>${t('The whole story')}</h3>
+        <p class="story">${t(state.story, null, `story:${state.id}`)}</p>
       </div>
       <div>
         <h3>${t('Timeline')}</h3>
         <ol class="periods">${rows}</ol>
+        ${factsList(factsName(state, now.from, now.ruler))}
       </div>
     </div>`;
 }

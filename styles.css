@@ -581,6 +581,16 @@ body {
 .periods .p-years { font-variant-numeric: tabular-nums; color: var(--muted); }
 .periods button.current .p-years { color: var(--accent); }
 
+/* "Life in this era" (facts.js) */
+.panel h3 + .story { margin-top: 0; }
+.facts { margin: 0; font-size: 15px; }
+.facts dt { margin-top: 12px; font-weight: 600; font-size: 14px; color: var(--text); }
+.facts dt:first-child { margin-top: 0; }
+.facts dd { margin: 2px 0 0; color: var(--text-soft); }
+.facts-source { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.facts-source a { color: inherit; text-underline-offset: 3px; }
+.facts-source a:hover { color: var(--text); }
+
 /* ---------- Listen button + pictures in the panel ---------- */
 .listen {
   display: inline-flex;
