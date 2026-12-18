@@ -495,6 +495,8 @@ const KO = {
   'footer:sources': '역사 내용은 위키백과와 박물관, 기록 보관소, 국립 도서관, 대학, 영국 의회 조약 기록을 바탕으로 정리했습니다. 각 연도와 주마다 더 읽을 글을 실었습니다.',
   'footer:media-title': '사진, 영상, 소리',
   'footer:media': '사진은 영국 국립 기록 보관소, KITLV, 호주 전쟁 기념관, 영국 제국 전쟁 박물관 등의 소장품을 위키미디어 공용을 통해 가져왔으며, 출처는 각 사진 아래에 있습니다. 독립 장면은 FINAS Malaysia의 <a href="https://www.youtube.com/watch?v=XmjCOYNtUo8" target="_blank" rel="noopener">Merdeka for Malaya (1958)</a>입니다. 영상은 유튜브에서 재생됩니다. 피리 음악: Leberch. 내레이션: ElevenLabs.',
+  'footer:fonts': '국가 기념비(Tugu Negara) 사진: CEphoto, Uwe Aranas (CC BY-SA 3.0). 글꼴: Old Style HPLHS, TGL 0-1451 Engschrift, Source Sans 3, Noto Sans KR.',
+  'footer:copyright': '&copy; 2026 누르 아미라 나타샤. 모든 권리 보유.',
   'footer:top': '지도로 돌아가기',
 
   // ---------- Powers ----------

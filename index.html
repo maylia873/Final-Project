@@ -1,9 +1,72 @@
 <!DOCTYPE html>
+<!--
+  Penjajahan: Malaysia's History of Colonialism
+  Copyright (c) 2026 Nur Amira Natasha (24101011). All rights reserved.
+  UX Media Design final project, Seoul National University of Science and Technology (SEOULTECH).
+  A student project made for education.
+
+  Credits:
+  - Design, code, writing and drawings: Nur Amira Natasha
+  - History: Wikipedia, museums, archives, national libraries, universities and UK Parliament treaty records
+  - Pictures: Wikimedia Commons (The National Archives UK, KITLV, Australian War Memorial,
+    Imperial War Museums and others), credited under each picture
+  - Tugu Negara photo: CEphoto, Uwe Aranas, Wikimedia Commons, CC BY-SA 3.0
+  - Film: Merdeka for Malaya (1958), FINAS Malaysia, played from YouTube
+  - Music: flute music by Leberch
+  - Narration: made with ElevenLabs
+  - Fonts: Old Style HPLHS; TGL 0-1451 Engschrift; Source Sans 3, Noto Sans KR and
+    Noto Serif KR (Google Fonts, SIL Open Font License)
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Malaysia's History of Colonialism</title>
+  <title>Penjajahan: Malaysia's History of Colonialism, 1511 to Merdeka</title>
+  <meta name="description" content="Interactive map of Malaysia's colonial history, from the fall of Melaka in 1511 through Dutch, British and Japanese rule to Merdeka in 1957.">
+  <meta name="keywords" content="Malaysia history, colonialism, Penjajahan, Melaka 1511, Portuguese Melaka, Dutch Melaka, British Malaya, Straits Settlements, Japanese occupation, Merdeka 1957, Malaysian independence, interactive map, 말레이시아 역사">
+  <meta name="author" content="Nur Amira Natasha">
+  <meta name="copyright" content="© 2026 Nur Amira Natasha">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://maylia873.github.io/Final-Project/">
+  <link rel="icon" type="image/png" href="Assets/ship-wheel.png">
+
+  <!-- Open Graph: link previews on Facebook, KakaoTalk, Discord and others -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Penjajahan">
+  <meta property="og:title" content="Penjajahan: Malaysia's History of Colonialism">
+  <meta property="og:description" content="Sail from 1511 to Merdeka on an interactive map of Malaysia's colonial history, with archive photos, film and narration.">
+  <meta property="og:url" content="https://maylia873.github.io/Final-Project/">
+  <meta property="og:image" content="https://maylia873.github.io/Final-Project/Assets/tugu-negara.jpg">
+  <meta property="og:image:width" content="1500">
+  <meta property="og:image:height" content="1032">
+  <meta property="og:image:alt" content="Tugu Negara, the National Monument in Kuala Lumpur">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+
+  <!-- Twitter / X card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Penjajahan: Malaysia's History of Colonialism">
+  <meta name="twitter:description" content="Sail from 1511 to Merdeka on an interactive map of Malaysia's colonial history, with archive photos, film and narration.">
+  <meta name="twitter:image" content="https://maylia873.github.io/Final-Project/Assets/tugu-negara.jpg">
+
+  <!-- Structured data for search engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Penjajahan: Malaysia's History of Colonialism",
+    "url": "https://maylia873.github.io/Final-Project/",
+    "description": "An interactive map of Malaysia's history of colonialism, from the Portuguese capture of Melaka in 1511 to Merdeka in 1957.",
+    "about": ["History of Malaysia", "Colonialism", "Malaysian independence"],
+    "educationalUse": "Self-directed learning",
+    "inLanguage": ["en", "ko"],
+    "image": "https://maylia873.github.io/Final-Project/Assets/tugu-negara.jpg",
+    "author": { "@type": "Person", "name": "Nur Amira Natasha" },
+    "copyrightHolder": { "@type": "Person", "name": "Nur Amira Natasha" },
+    "copyrightYear": 2026,
+    "sourceOrganization": { "@type": "CollegeOrUniversity", "name": "Seoul National University of Science and Technology (SEOULTECH)" }
+  }
+  </script>
 
   <!-- Headline and label fonts load from Assets/fonts in styles.css.
        Information text uses Source Sans 3 from Google Fonts (falls back to Segoe UI offline). -->
@@ -178,8 +241,10 @@
       <div>
         <h2 data-i18n="footer:media-title">Pictures, film and sound</h2>
         <p data-i18n="footer:media">Pictures come through Wikimedia Commons from collections such as The National Archives UK, KITLV, the Australian War Memorial and the Imperial War Museums, with the credit under each one. The independence film is <a href="https://www.youtube.com/watch?v=XmjCOYNtUo8" target="_blank" rel="noopener">Merdeka for Malaya (1958)</a>, FINAS Malaysia. Videos play from YouTube. Flute music by Leberch. Narration made with ElevenLabs.</p>
+        <p data-i18n="footer:fonts">Tugu Negara photo by CEphoto, Uwe Aranas (CC BY-SA 3.0). Fonts: Old Style HPLHS, TGL 0-1451 Engschrift, Source Sans 3 and Noto Sans KR.</p>
       </div>
     </div>
+    <p class="footer-copyright" data-i18n="footer:copyright">&copy; 2026 Nur Amira Natasha. All rights reserved.</p>
     <button id="back-to-map" class="btn-link" type="button" data-i18n="footer:top">Back to the map</button>
   </footer>
 
